@@ -25,10 +25,10 @@
     button.title = active ? '返回手记视图（按住 ` 临时查看）' : '检查内容底层（按住 ` 临时查看）';
   };
 
-  const updateArticleHeader = active => {
-    document.querySelectorAll('.post-inspect-record').forEach(record => {
+  const updatePanels = active => {
+    document.querySelectorAll('.post-inspect-record, [data-inspect-panels]').forEach(record => {
       const human = record.querySelector(':scope > .inspect-human');
-      const machine = record.querySelector(':scope > .post-inspect-machine');
+      const machine = record.querySelector(':scope > .inspect-machine');
       if (!human || !machine) return;
       human.toggleAttribute('inert', active);
       human.setAttribute('aria-hidden', String(active));
@@ -40,7 +40,7 @@
   const commit = active => {
     root.dataset.inspect = String(active);
     updateButton(active);
-    updateArticleHeader(active);
+    updatePanels(active);
     dispatchEvent(new CustomEvent('xvsf:inspectchange', {
       detail: { active, locked, temporary: held && !locked }
     }));
