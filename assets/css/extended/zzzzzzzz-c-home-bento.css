@@ -20,7 +20,7 @@ body.home-page .main {
 .x-tile--me, .x-tile--featured { grid-row: span 2; }
 .x-tile--me, .x-tile--series, .x-tile--cats { grid-column: span 2; }
 .x-tile--featured, .x-tile--recent { grid-column: span 4; }
-.x-tile--recent { grid-row: span 2; }
+.x-tile--recent { grid-row: span 2; align-self: start; }
 .x-tile--link { grid-column: span 3; }
 .x-bento--no-terminal .x-tile--random { grid-column: span 2; }
 .x-tile--me { background: var(--x-pink); color: var(--x-pink-ink); }
@@ -82,12 +82,15 @@ body.home-page .main {
 .x-stretched > .x-hit-area { position: absolute; inset: 0; border-radius: var(--x-radius-tile); }
 .x-tile:has(.x-stretched:focus-visible) { outline: 2px solid var(--x-focus); outline-offset: 3px; }
 .x-more, .x-topic-links a { color: var(--x-accent); font-size: 13px; }
+.x-recent-header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+.x-recent-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.x-recent-header .x-more { margin-inline-start: auto; }
 .x-recent-list li + li { border-top: 1px solid var(--x-line); }
 .x-recent-row { display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; padding: 15px 8px; border-radius: var(--x-radius-inner); }
 .x-recent-row:hover { background: var(--x-surface-2); }
 .x-recent-row time { color: var(--x-text-2); font-size: 12px; }
 .x-row-title { font-size: 15px; font-weight: 500; line-height: 1.55; }
-.x-topic-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.x-topic-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .x-cat-list { display: grid; gap: 5px; }
 .x-cat-list a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 13px; }
 .x-cat-list b { font: 400 12px/1.5 var(--x-font-mono); color: var(--x-text-2); }
@@ -115,6 +118,20 @@ body.home-page .main {
 [data-inspect="true"] .x-tile .inspect-human { visibility: hidden; }
 [data-inspect="true"] .x-tile .x-machine { visibility: visible; }
 [data-inspect="true"] .x-source { display: block; position: absolute; top: 5px; right: 14px; color: var(--inspect-muted); font: 10px/1.2 var(--x-font-mono); }
+
+@media (min-width: 1024px) {
+  .x-cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+  .x-cat-list a { line-height: 1.45; }
+}
+@media (min-width: 721px) {
+  .x-bento .x-tile--mini {
+    --icon-size: clamp(28px, 2.5vw, 36px);
+    grid-template-columns: var(--icon-size) minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px clamp(12px, 1.2vw, 18px);
+  }
+  .x-mini-icon { width: var(--icon-size); height: var(--icon-size); }
+}
 
 @media (max-width: 1023px) {
   .x-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }

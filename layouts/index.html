@@ -141,7 +141,15 @@
 
   <section class="x-tile x-tile--recent" data-oneko-perch style="--i: {{ $recentIndex }}">
     <span class="x-source">site.RegularPages → posts</span>
-    <div class="x-tile-top"><h2>最近更新</h2><a class="x-more" href="{{ "posts/" | relURL }}">全部文章 <span class="x-arrow" aria-hidden="true">→</span></a></div>
+    <div class="x-tile-top x-recent-header">
+      <h2>最近更新</h2>
+      <div class="x-recent-links">
+        {{- with $home.topics }}
+        <nav class="x-topic-links" aria-label="阅读入口">{{ range . }}<a href="{{ printf "categories/%s/" (.term | urlize) | relURL }}">{{ .name }}</a>{{ end }}</nav>
+        {{- end }}
+        <a class="x-more" href="{{ "posts/" | relURL }}">全部文章 <span class="x-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
     <ol class="x-recent-list">
       {{- range $recent }}
       {{- $vt := printf "p-%s" (substr (md5 .RelPermalink) 0 10) -}}
@@ -150,9 +158,6 @@
       <li><a class="x-recent-row"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-card)"{{ end }} href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span class="x-row-title"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-title)"{{ end }}>{{ .Title }}</span>{{ with first 1 (.GetTerms "categories") }}<span class="x-chip">{{ (index . 0).LinkTitle }}</span>{{ end }}</a></li>
       {{- else }}<li>暂无更新。</li>{{ end }}
     </ol>
-    {{- with $home.topics }}
-    <nav class="x-topic-links" aria-label="阅读入口">{{ range . }}<a href="{{ printf "categories/%s/" (.term | urlize) | relURL }}">{{ .name }}</a>{{ end }}</nav>
-    {{- end }}
   </section>
 
   <section class="x-tile x-tile--cats" data-oneko-perch style="--i: {{ add $recentIndex 1 }}">
@@ -170,12 +175,12 @@
   <div class="x-tile x-tile--mini x-tile--random" data-oneko-perch style="--i: {{ add $recentIndex 2 }}">
     <span class="x-source">randomIndex</span>
     <span class="x-mini-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-9 12 12)"/><g fill="currentColor" stroke="none"><circle cx="8" cy="9" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="15" r="1.5"/></g></svg></span>
-    <div><h2><a class="x-stretched" href="{{ "random/" | relURL }}">手气不错<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></a></h2><p>随机翻开一篇旧文章</p></div>
+    <div><h2><a class="x-stretched" href="{{ "random/" | relURL }}">手气不错<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></a></h2><p>随机读一篇</p></div>
   </div>
   {{- if $terminal }}
   <div class="x-tile x-tile--mini x-tile--terminal" data-oneko-perch style="--i: {{ add $recentIndex 3 }}">
     <span class="x-source">params.terminal</span><span class="x-mini-icon" aria-hidden="true">^_</span>
-    <div><h2><button class="x-stretched" type="button" data-open-terminal>打开终端<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></button></h2><p>用 ls、cat 逛博客</p></div>
+    <div><h2><button class="x-stretched" type="button" data-open-terminal>打开终端<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></button></h2><p>用命令逛站</p></div>
   </div>
   <noscript><style>.x-bento .x-tile--terminal{display:none}.x-bento .x-tile--random{grid-column:span 2}</style></noscript>
   {{- end }}
