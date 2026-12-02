@@ -74,7 +74,8 @@
         }
     }
 
-    if (document.readyState === 'complete') scheduleStats();
+    if (document.prerendering) document.addEventListener('prerenderingchange', scheduleStats, { once: true });
+    else if (document.readyState === 'complete') scheduleStats();
     else window.addEventListener('load', scheduleStats, { once: true });
 })();
 </script>

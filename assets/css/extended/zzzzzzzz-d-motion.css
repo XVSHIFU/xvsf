@@ -44,3 +44,24 @@ html body :is(a, button, input, select, textarea, summary, [tabindex]):focus-vis
   .x-tile, .x-tile:hover, .x-arrow, .x-portrait img,
   .main :is(.post-entry, .not-found-btn, .about-link-grid a, .related-post-card):hover { transform: none; }
 }
+
+@view-transition { navigation: auto; }
+
+html:is(.is-theme-transition, .is-inspect-transition) { --x-page-vt: none; }
+.header { view-transition-name: var(--x-page-vt, site-header); }
+.taxonomy-preview-panel:not([hidden]) .x-term-title { view-transition-name: var(--x-page-vt, var(--x-term-vt)); }
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-group(*) {
+  animation-duration: var(--x-dur-3);
+  animation-timing-function: var(--x-ease);
+}
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-old(root),
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-new(root) { animation-duration: 250ms; }
+html:active-view-transition:not(.is-theme-transition, .is-inspect-transition) .header { transform: none; }
+html::view-transition-group(site-header) { animation: none; z-index: 2; }
+html::view-transition-old(site-header) { animation: none; opacity: 0; }
+html::view-transition-new(site-header) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  :root { --x-page-vt: none; }
+}

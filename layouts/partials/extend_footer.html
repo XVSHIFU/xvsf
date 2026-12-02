@@ -105,6 +105,11 @@
         }
 
         transitionRunning = true;
+        html.classList.add('is-theme-transition');
+        function finishThemeTransition() {
+            html.classList.remove('is-theme-transition');
+            transitionRunning = false;
+        }
         var transition;
         try {
             transition = document.startViewTransition(function() {
@@ -112,7 +117,7 @@
                 localStorage.setItem('pref-theme', newTheme);
             });
         } catch (_) {
-            transitionRunning = false;
+            finishThemeTransition();
             html.dataset.theme = newTheme;
             localStorage.setItem('pref-theme', newTheme);
             return;
@@ -145,11 +150,7 @@
             });
         }).catch(function() {});
 
-        transition.finished.then(function() {
-            transitionRunning = false;
-        }, function() {
-            transitionRunning = false;
-        });
+        transition.finished.then(finishThemeTransition, finishThemeTransition);
     });
 })();
 </script>

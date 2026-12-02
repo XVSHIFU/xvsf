@@ -1,13 +1,17 @@
 {{- if .IsHome }}
 <script>
 (function () {
-    try {
-        if (!sessionStorage.getItem('x-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.documentElement.dataset.entrance = 'on';
-            sessionStorage.setItem('x-entered', '1');
-        }
-        addEventListener('pagehide', () => delete document.documentElement.dataset.entrance);
-    } catch (_) {}
+    function enterHome() {
+        try {
+            if (!sessionStorage.getItem('x-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.dataset.entrance = 'on';
+                sessionStorage.setItem('x-entered', '1');
+            }
+        } catch (_) {}
+    }
+    if (document.prerendering) document.addEventListener('prerenderingchange', enterHome, { once: true });
+    else enterHome();
+    addEventListener('pagehide', () => delete document.documentElement.dataset.entrance);
 })();
 </script>
 {{- end }}
@@ -31,3 +35,16 @@
 {{ $css := resources.Get "css/explore.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}
+
+<script type="speculationrules">
+{
+  "prerender": [{
+    "where": { "and": [
+      { "href_matches": "/xvsf/*" },
+      { "not": { "href_matches": ["/xvsf/admin/*", "/xvsf/random/*", "/xvsf/index.xml", "/xvsf/*.xml", "/xvsf/search/*"] } },
+      { "not": { "selector_matches": "[target=_blank], [download], [rel~=nofollow]" } }
+    ] },
+    "eagerness": "moderate"
+  }]
+}
+</script>

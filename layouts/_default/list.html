@@ -63,7 +63,7 @@
           {{- end }}
           {{- if .Draft }}<span class="journal-draft" title="Draft">草稿</span>{{- end }}
         </div>
-        <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
+        <h2><a href="{{ .Permalink }}" style="view-transition-name: var(--x-page-vt, {{ printf "p-%s" (substr (md5 .RelPermalink) 0 10) }}-title)">{{ .Title }}</a></h2>
         {{- if ne (.Param "hideSummary") true }}
         <p>{{ .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}</p>
         {{- end }}

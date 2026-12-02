@@ -64,10 +64,15 @@
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     transitionRunning = true;
 
+    root.classList.add('is-inspect-transition');
+    const finish = () => {
+      transitionRunning = false;
+      root.classList.remove('is-inspect-transition');
+    };
     let transition;
     try { transition = document.startViewTransition(apply); }
     catch (_) {
-      transitionRunning = false;
+      finish();
       apply();
       return;
     }
@@ -84,7 +89,7 @@
       });
     }).catch(() => {});
 
-    transition.finished.finally(() => { transitionRunning = false; });
+    transition.finished.then(finish, finish);
   };
 
   const editableTarget = target => target instanceof Element && Boolean(

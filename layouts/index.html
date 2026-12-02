@@ -39,6 +39,13 @@
 {{- $recentIndex := add 2 (int (math.Max 1 (len $spotlights))) -}}
 {{- $linkIndex := add $recentIndex (cond (ne site.Params.terminal.enabled false) 4 3) -}}
 {{- $terminal := ne site.Params.terminal.enabled false -}}
+{{- $used := slice -}}
+{{- $featuredVT := "" -}}
+{{- if and $featured $featuredIsSeries $series.chapters }}
+  {{- $first := (index $series.chapters 0).page.RelPermalink -}}
+  {{- $featuredVT = printf "p-%s" (substr (md5 $first) 0 10) -}}
+  {{- $used = $used | append $featuredVT -}}
+{{- end -}}
 <div class="x-bento{{ if not $terminal }} x-bento--no-terminal{{ end }}">
   <section class="x-tile x-tile--me" style="--i: 0" aria-label="关于 xvsf" data-inspect-panels>
     <div class="x-profile inspect-human">
@@ -67,7 +74,7 @@
     </div>
   </section>
 
-  <section class="x-tile x-tile--featured" style="--i: 1" aria-label="{{ $home.featured.eyebrow }}" data-inspect-panels>
+  <section class="x-tile x-tile--featured" style="--i: 1{{ with $featuredVT }}; view-transition-name: var(--x-page-vt, {{ . }}-card){{ end }}" aria-label="{{ $home.featured.eyebrow }}" data-inspect-panels>
     {{- with $featured }}
     {{- $featuredPath := "posts/index.md" -}}
     {{- with .File }}{{- $featuredPath = replace .Path "\\" "/" -}}{{- end -}}
@@ -75,7 +82,7 @@
     {{- $featuredHeadings := len (partial "terminal/headings.html" .Fragments.Headings) -}}
     <div class="x-feature-copy inspect-human">
       <p class="x-label">{{ $home.featured.eyebrow }} · {{ $home.featured.topic }}{{ if $featuredIsSeries }} · {{ len $series.chapters }} 章{{ end }}</p>
-      <h2 class="x-feature-title"><a href="{{ .RelPermalink }}">{{ if $featuredIsSeries }}{{ $series.title | default .Title }}{{ else }}{{ .Title }}{{ end }}</a></h2>
+      <h2 class="x-feature-title"{{ with $featuredVT }} style="view-transition-name: var(--x-page-vt, {{ . }}-title)"{{ end }}><a href="{{ .RelPermalink }}">{{ if $featuredIsSeries }}{{ $series.title | default .Title }}{{ else }}{{ .Title }}{{ end }}</a></h2>
       <p class="x-feature-description">{{ if $featuredIsSeries }}{{ $series.description | default .Description }}{{ else }}{{ .Description | default (.Summary | plainify | htmlUnescape | truncate 150) }}{{ end }}</p>
       {{- if and $featuredIsSeries $series.chapters }}
       <ol class="x-chapters" aria-label="系列章节">
@@ -137,7 +144,10 @@
     <div class="x-tile-top"><h2>最近更新</h2><a class="x-more" href="{{ "posts/" | relURL }}">全部文章 <span class="x-arrow" aria-hidden="true">→</span></a></div>
     <ol class="x-recent-list">
       {{- range $recent }}
-      <li><a class="x-recent-row" href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span class="x-row-title">{{ .Title }}</span>{{ with first 1 (.GetTerms "categories") }}<span class="x-chip">{{ (index . 0).LinkTitle }}</span>{{ end }}</a></li>
+      {{- $vt := printf "p-%s" (substr (md5 .RelPermalink) 0 10) -}}
+      {{- $unique := not (in $used $vt) -}}
+      {{- $used = $used | append $vt -}}
+      <li><a class="x-recent-row"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-card)"{{ end }} href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span class="x-row-title"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-title)"{{ end }}>{{ .Title }}</span>{{ with first 1 (.GetTerms "categories") }}<span class="x-chip">{{ (index . 0).LinkTitle }}</span>{{ end }}</a></li>
       {{- else }}<li>暂无更新。</li>{{ end }}
     </ol>
     {{- with $home.topics }}
