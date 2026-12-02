@@ -152,3 +152,7 @@ Windows 也可使用已有发布脚本（需要登录 GitHub CLI）：
 ## 许可证
 
 MIT。PaperMod 保留其 [MIT 许可证](themes/PaperMod/LICENSE)。项目与友链交互参考 Joye Blog，相关适配保留 [Apache-2.0 许可证](static/licenses/joye-blog.txt)及[来源与修改说明](docs/joye-interaction-reference.md)。
+
+## 第三方组件
+
+像素猫使用 [oneko 0.6.1](https://github.com/0xdhrv/oneko)，代码采用 MIT 许可证，随站点打包。经典猫图像源自 Masayuki Koba 的 X11 oneko，来源见[项目的美术署名](https://github.com/0xdhrv/oneko/blob/main/docs/skins.md)。

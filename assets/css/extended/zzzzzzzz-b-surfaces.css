@@ -109,3 +109,15 @@ body.layout-archives .timeline-item { border-bottom: 1px solid var(--x-line); }
   .main .journal-post-row { padding-inline: 0; }
   .x-article .series-reading { padding: 14px; }
 }
+
+.footer .x-cat-toggle {
+  margin-inline-start: 6px;
+  font: inherit;
+  color: var(--x-text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+[data-oneko-cat] { view-transition-name: var(--x-page-vt, site-cat); }
+html::view-transition-old(site-cat) { animation: none; opacity: 0; }
+html::view-transition-new(site-cat) { animation: none; mix-blend-mode: normal; }

@@ -1,4 +1,6 @@
-﻿{{- if .IsHome }}
+﻿{{- $cat := resources.Get "js/oneko-init.js" | js.Build (dict "targetPath" "assets/js/oneko.js" "format" "esm" "minify" true) | fingerprint }}
+<script type="module" src="{{ $cat.RelPermalink }}" integrity="{{ $cat.Data.Integrity }}" fetchpriority="low"></script>
+{{- if .IsHome }}
 {{- $spotlight := resources.Get "js/tile-spotlight.js" | minify | fingerprint }}
 <script defer src="{{ $spotlight.RelPermalink }}" integrity="{{ $spotlight.Data.Integrity }}"></script>
 {{- end }}
