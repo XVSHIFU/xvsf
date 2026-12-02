@@ -1,4 +1,8 @@
-﻿<!-- ========================================== -->
+﻿{{- if .IsHome }}
+{{- $spotlight := resources.Get "js/tile-spotlight.js" | minify | fingerprint }}
+<script defer src="{{ $spotlight.RelPermalink }}" integrity="{{ $spotlight.Data.Integrity }}"></script>
+{{- end }}
+<!-- ========================================== -->
 <!-- 1. 代码块折叠与复制功能 -->
 {{- if .IsPage }}
 {{- $reading := resources.Get "js/reading-enhancements.js" | minify | fingerprint -}}

@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.setAttribute('title', originalTitle);
                 button.style.color = '';
                 copyTimers.delete(button);
-            }, 1400));
+            }, 1500));
         } catch (error) {
             console.error('Failed to copy!', error);
         }

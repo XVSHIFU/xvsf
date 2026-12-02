@@ -1,3 +1,16 @@
+{{- if .IsHome }}
+<script>
+(function () {
+    try {
+        if (!sessionStorage.getItem('x-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.dataset.entrance = 'on';
+            sessionStorage.setItem('x-entered', '1');
+        }
+        addEventListener('pagehide', () => delete document.documentElement.dataset.entrance);
+    } catch (_) {}
+})();
+</script>
+{{- end }}
 <!-- Google Fonts: 正文、手写标题和等宽数字 -->
 <!-- 字体继续保留，但不阻塞页面解析。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
