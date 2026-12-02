@@ -190,7 +190,13 @@
     <h2><a href="{{ "links/" | relURL }}">友链 <span class="x-arrow" aria-hidden="true">→</span></a></h2>
     {{- $friends := where (where (partialCached "friends/data.html" .) "status" "active") "enabled" true -}}
     {{- with first 6 (where $friends "avatar" "!=" nil) }}
-    <div class="x-friends">{{ range . }}<img src="{{ .avatar | strings.TrimPrefix "/" | relURL }}" alt="{{ .name }}" title="{{ .name }}" aria-label="{{ .name }}" width="32" height="32" loading="lazy">{{ end }}</div>
+    <div class="x-friends">{{ range . }}
+      {{- $avatar := strings.TrimPrefix "/" .avatar -}}
+      <img src="{{ $avatar | relURL }}" alt="{{ .name }}" title="{{ .name }}" width="32" height="32" loading="lazy" decoding="async"
+        {{- with resources.Get $avatar }}{{ if in (slice "jpeg" "png" "webp") .MediaType.SubType }}
+          srcset="{{ (.Fill "32x32 Center webp q82").RelPermalink }} 1x, {{ (.Fill "64x64 Center webp q82").RelPermalink }} 2x"
+        {{- end }}{{ end }}>
+    {{ end }}</div>
     {{- else }}<p>去看看朋友们的小站</p>{{ end }}
   </section>
 </div>

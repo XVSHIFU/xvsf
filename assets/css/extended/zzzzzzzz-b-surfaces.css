@@ -121,3 +121,12 @@ body.layout-archives .timeline-item { border-bottom: 1px solid var(--x-line); }
 [data-oneko-cat] { view-transition-name: var(--x-page-vt, site-cat); }
 html::view-transition-old(site-cat) { animation: none; opacity: 0; }
 html::view-transition-new(site-cat) { animation: none; mix-blend-mode: normal; }
+/* The library reads these properties from the speech bubble and its SVG tail. */
+[data-oneko-cat] + [aria-hidden="true"] {
+  --foreground: var(--x-text);
+  --background: var(--x-surface);
+  --border: var(--x-line);
+  --font-geist-pixel-square: var(--x-font-mono);
+}
+.footer .busuanzi-stats:has(#busuanzi_value_site_pv:empty, #busuanzi_value_site_uv:empty),
+.footer .site-uptime:has(#site-uptime:empty) { display: none; }

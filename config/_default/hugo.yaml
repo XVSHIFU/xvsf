@@ -9,6 +9,17 @@ hasCJKLanguage: true
 pagination:
   pagerSize: 10
 
+# Let Hugo generate small home avatars and keep optional cat art in its own lazy module.
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/uploads/friends
+      target: assets/uploads/friends
+    - source: node_modules/oneko/dist/chunks
+      target: assets/assets/js
+      files: "skin-sheets-*.js"
+
 enableRobotsTXT: true
 
 ignoreLogs:

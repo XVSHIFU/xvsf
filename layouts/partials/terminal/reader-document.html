@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>{{ .Title }} · {{ site.Title }}</title>
 <base href="{{ .Permalink }}"><link rel="canonical" href="{{ .Permalink }}">
-{{- $siteStyle := partialCached "site_styles.html" . | fingerprint -}}
+{{- $siteStyle := partialCached "site_styles.html" . false | fingerprint -}}
 {{- $style := resources.Get "css/terminal/reader.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $siteStyle.RelPermalink }}"><link rel="stylesheet" href="{{ $style.RelPermalink }}">
 {{ partial "reading_math.html" . }}
