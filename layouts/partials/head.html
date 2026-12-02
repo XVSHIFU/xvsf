@@ -160,6 +160,11 @@
     } else {
         document.querySelector("html").dataset.theme = 'light';
     }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(event) {
+        if (!['light', 'dark'].includes(localStorage.getItem('pref-theme'))) {
+            document.documentElement.dataset.theme = event.matches ? 'dark' : 'light';
+        }
+    });
 
 </script>
 {{- end }}

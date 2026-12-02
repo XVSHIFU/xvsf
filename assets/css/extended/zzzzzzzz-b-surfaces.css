@@ -1,0 +1,74 @@
+html:not([data-inspect="true"]) body[class] {
+  color: var(--x-text);
+  background: var(--x-bg) var(--x-paper) repeat;
+}
+
+html:not([data-inspect="true"]) body.home-page {
+  --home-paper: var(--x-bg);
+  --home-ink: var(--x-text);
+  --home-muted: var(--x-text-2);
+  --home-accent: var(--x-accent);
+  --home-line: var(--x-line);
+  --theme: var(--x-bg);
+}
+
+body { font-family: var(--x-font-body); text-autospace: normal; }
+:is(h1, h2, h3, h4) { text-wrap: balance; }
+p { text-wrap: pretty; }
+time, .taxonomy-selector-count { font-family: var(--x-font-mono); font-variant-numeric: tabular-nums; }
+body .header .compact-nav .logo a,
+body .main :is(.post-title, .journal-page-header h1),
+body.layout-archives .page-header h1 {
+  font-family: var(--x-font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+html[data-theme] body .header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--x-bg) 72%, transparent);
+  border-bottom: 1px solid var(--x-line);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme] body .header { background: var(--x-bg); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme] body .header { background: var(--x-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.lightbox-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+body .main :is(.about-hero, .search-panel, .not-found-page, .contribution-panel, .friend-detail, .about-focus-grid article, .about-link-grid a, .about-stats div),
+body .main .search-result-card > a {
+  background: var(--x-surface);
+  color: var(--x-text);
+  border-radius: var(--x-radius-tile);
+  border-color: var(--x-line);
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+
+body .main :is(.search-input-shell, .about-wechat-panel, .repo-card) {
+  border-radius: var(--x-radius-inner);
+  border-color: var(--x-line);
+}
+body .main :is(.not-found-number, .not-found-illustration) { color: var(--x-accent); }
+.not-found-number { background: none; -webkit-text-fill-color: currentColor; }
+.not-found-btn:not(.not-found-btn-secondary) { color: var(--x-on-accent); }
+
+.x-tile {
+  min-width: 0;
+  padding: var(--x-pad);
+  background: var(--x-surface);
+  border-radius: var(--x-radius-tile);
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .x-tile { transition: box-shadow var(--x-dur-2) var(--x-ease), transform var(--x-dur-2) var(--x-ease); }
+  .x-tile:hover { box-shadow: var(--x-highlight), var(--x-shadow-2); transform: translateY(-2px); }
+}
+
+html body :focus-visible { outline: 2px solid var(--x-focus); outline-offset: 3px; }
