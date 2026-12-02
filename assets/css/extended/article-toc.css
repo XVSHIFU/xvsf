@@ -289,57 +289,25 @@ html.article-toc-open {
     background: rgba(0, 0, 0, 0.34);
 }
 
-/*
- * Wide desktop: reserve an equal left rail so the article stays centered
- * while the table of contents occupies the right rail.
- */
-@media (min-width: 1520px) {
-    .main--article-toc {
-        max-width: calc(
-            var(--main-width) +
-            var(--article-toc-width) +
-            var(--article-toc-gap) +
-            var(--article-toc-gap) +
-            var(--article-toc-width) +
-            var(--gap) +
-            var(--gap)
-        );
+/* Keep the reading measure and put the sticky index in its own column. */
+@media (min-width: 1280px) {
+    .main--article-toc:has(.x-reading-shell > .article-toc) {
+        max-width: calc(var(--main-width) + 80px + var(--article-toc-width) + var(--article-toc-gap) + 2 * var(--gap));
     }
-
-    .main--article-toc .post-single > :not(.article-reading-layout) {
-        width: 100%;
-        max-width: var(--main-width);
-        margin-inline: auto;
-    }
-
-    .article-reading-layout {
+    .x-reading-shell:has(> .article-toc) {
         display: grid;
-        grid-template-columns:
-            minmax(0, var(--article-toc-width))
-            minmax(0, var(--main-width))
-            minmax(0, var(--article-toc-width));
-        column-gap: var(--article-toc-gap);
+        grid-template-columns: minmax(0, 1fr) var(--article-toc-width);
         align-items: start;
-    }
-
-    .article-reading-layout::before {
-        grid-row: 1;
-        grid-column: 1;
-        content: "";
-    }
-
-    .article-reading-layout > .post-content {
-        grid-row: 1;
-        grid-column: 2;
+        gap: var(--article-toc-gap);
     }
 
     .article-toc {
         position: sticky;
         inset: auto;
-        top: calc(var(--smart-header-offset, 0px) + 16px);
+        top: calc(var(--smart-header-height, 64px) + 16px);
         z-index: 2;
         grid-row: 1;
-        grid-column: 3;
+        grid-column: 2;
         width: var(--article-toc-width);
         max-height: calc(100dvh - var(--smart-header-offset, 0px) - 32px);
         pointer-events: auto;

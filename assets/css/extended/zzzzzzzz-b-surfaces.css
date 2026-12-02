@@ -63,3 +63,49 @@ body .main :is(.not-found-number, .not-found-illustration) { color: var(--x-acce
 }
 
 html body :focus-visible { outline: 2px solid var(--x-focus); outline-offset: 3px; }
+
+.main:has(> .x-reading-shell) {
+  max-width: calc(var(--main-width) + 80px + 2 * var(--gap));
+}
+.x-article, .journal-post-list, body.layout-archives .timeline-archives, .main .taxonomy-explorer {
+  min-width: 0;
+  padding: 40px;
+  background: var(--x-surface);
+  border-radius: 24px;
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+.x-article .post-title { font-size: clamp(28px, 4vw, 44px); line-height: 1.28; }
+.x-article .post-content :is(h2,h3,h4) { font-family: var(--x-font-body); }
+.x-article .code-block-container { border-radius: var(--x-radius-inner); box-shadow: var(--x-shadow-1); }
+.x-reading-shell .article-toc-panel { background: var(--x-surface); border-radius: 20px; box-shadow: var(--x-highlight), var(--x-shadow-1); }
+
+.x-article .series-reading {
+  display: grid; gap: 10px; padding: 16px 20px; border: 0; border-radius: var(--x-radius-inner);
+  background: var(--x-accent); color: var(--x-on-accent);
+}
+.series-reading :is(summary, .series-adjacent, .series-adjacent a, .series-overview, li a, li span) { color: inherit; }
+.series-reading summary { justify-content: start; flex-wrap: wrap; gap: 4px 8px; }
+.series-reading summary > span:last-child::before { content: "· "; }
+.series-reading summary > span:last-child { font-variant-numeric: tabular-nums; }
+.series-reading .series-adjacent { margin: 0; }
+.series-reading li a[aria-current="page"] { background: var(--x-on-accent); color: var(--x-accent); }
+.series-reading a:hover { color: inherit; text-decoration: underline; }
+.series-reading :focus-visible { outline-color: var(--x-on-accent); }
+.x-series-progress { display: flex; gap: 4px; }
+.x-series-progress span { flex: 1; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--x-on-accent) 30%, transparent); }
+.x-series-progress .is-read { background: var(--x-on-accent); }
+
+.main .journal-post-list, body.layout-archives .timeline-archives { margin-top: 22px; }
+.main .journal-post-list { padding-block: 8px; }
+.main .journal-post-row { padding-inline: 10px; border-color: var(--x-line); }
+.journal-post-row:last-child { border-bottom: 0; }
+.main :is(.journal-post-row, .timeline-item, .taxonomy-post-list li):hover { background: var(--x-surface-2); }
+body.layout-archives .timeline-item { border-bottom: 1px solid var(--x-line); }
+.main .taxonomy-explorer { border-radius: var(--x-radius-tile); }
+.taxonomy-explorer :is(.taxonomy-selector, .taxonomy-latest) { border-radius: var(--x-radius-inner); }
+
+@media (max-width: 720px) {
+  .x-article, .journal-post-list, body.layout-archives .timeline-archives, .main .taxonomy-explorer { padding: 20px; }
+  .main .journal-post-row { padding-inline: 0; }
+  .x-article .series-reading { padding: 14px; }
+}

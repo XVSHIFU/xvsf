@@ -1,6 +1,7 @@
 ﻿{{- define "main" }}
 
-<article class="post-single">
+<div class="x-reading-shell">
+<article class="post-single x-article">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     {{- $sourcePath := "" -}}
@@ -73,9 +74,6 @@
       {{- else }}{{ partial "reading/content.html" . }}{{ end }}
     </div>
 
-    {{- if (.Param "ShowToc") }}
-    {{- partial "toc.html" . }}
-    {{- end }}
   </div>
   {{- end }}
 
@@ -100,6 +98,8 @@
   {{- partial "comments.html" . }}
   {{- end }}
 </article>
+{{- if and .Content (.Param "ShowToc") }}{{ partial "toc.html" . }}{{ end }}
+</div>
 {{ if eq .Section "posts" }}
 {{ $links := resources.Get "js/reading-links.js" | minify | fingerprint }}
 <script defer src="{{ $links.RelPermalink }}" data-reading-manifest="{{ (partialCached "terminal/build.html" . site.Language.Lang).manifest }}"></script>
