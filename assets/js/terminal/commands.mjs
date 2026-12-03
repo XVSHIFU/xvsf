@@ -42,7 +42,7 @@ function kittyCommand(args, state, meows = 0) {
   switch (action) {
     case 'status': {
       const hearts = Math.round(Math.max(0, Math.min(MAX_AFFECTION, stats.affection || 0)) * 5 / MAX_AFFECTION);
-      let status = '在页面上溜达';
+      let status = '在终端左侧';
       if (hidden) status = '在箱子里（已隐藏，输入 kitty show 叫它出来）';
       if (reducedMotion) status = '休息中（你的系统开启了减少动态效果）';
       return result([line([
@@ -71,7 +71,7 @@ function kittyCommand(args, state, meows = 0) {
       const text = args.slice(1).join(' ').replace(/[\p{Cc}\u2028\u2029]/gu, '').trim();
       if (!text) throw Error('kitty: 要说什么？例如 kitty say 你好');
       if ([...text].length > 40) throw Error('kitty: 太长了，猫记不住。40 个字以内');
-      return perform('好，我出去说。', { text });
+      return perform(text, { text });
     }
     case 'hide': return perform('我去箱子里待着。');
     case 'show': return perform('我回来了。');
@@ -169,7 +169,7 @@ export function createCommands({ tree, posts, manifest, manifestURL, search, rep
     const name = args[0] || 'help';
     if (name === 'kitty') return result([line([
       'KITTY(1)', '', '名称', '    kitty — 页面上那只小猫的遥控器', '', '用法', '    ' + usage.kitty,
-      '', '说明', '    终端里的猫用 pet 照顾；页面上的猫用 kitty 指挥。',
+      '', '说明', '    像素猫和字符猫共用终端左侧的位置。用 kitty 叫来像素猫，用 pet 和字符猫互动。',
       '    毛色和帽子会记住。召唤来的朋友只待在当前页面。', '    在页面空白处双击也能丢鱼。拖住小猫可以把它扔出去。',
       '', '传说', '    有人说，对着页面按 ↑↑↓↓←→←→BA 会看到猫的脑子。'
     ].join('\n'), 'muted')]);

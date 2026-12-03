@@ -20,6 +20,8 @@ function mount() {
   let cat;
   let appearance;
   let actionTimer;
+  let room = null;
+  let scene;
 
   // Visibility and motion changes can replace the sprite without replacing the instance.
   new MutationObserver(records => {
@@ -45,15 +47,19 @@ function mount() {
     friends = [];
   }
 
+  function createCat(options, friendIndex) {
+    return scene === document ? createOneko(options) : scene.createCat(options, friendIndex);
+  }
+
   function startFriends() {
     if (friends.length || !friendCoats.length || motion.matches || areCatsHidden()) return;
     const coats = friendCoats;
-    const pack = coats.map((_, i) => createOneko({
+    const pack = coats.map((_, i) => createCat({
       ...catOptions, chase: 'cat', skin: 'classic', seasonal: catSeason(),
       persistPosition: false, storageKey: 'oneko-pack-' + (i + 1),
       affection: false, treats: false, pettable: false, followFocus: false,
       perchOnHover: false, bubbleChance: 0.15
-    }));
+    }, i));
     friends = pack;
     // The classic sprites stay visible while the optional sheets load, including offline.
     if (skinSheets) import(skinSheets).then(({ default: sheets }) => {
@@ -70,9 +76,10 @@ function mount() {
   function summon(count) {
     if (!Number.isInteger(count) || count < 1 || count > 4) return;
     stopFriends();
-    const pool = ONEKO_SKINS.map(s => s.id).filter(id => id !== 'classic' && id !== appearance.skin);
+    const skin = readKittySettings().skin;
+    const pool = ONEKO_SKINS.map(s => s.id).filter(id => id !== 'classic' && id !== skin);
     friendCoats = Array.from({ length: count }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-    startFriends();
+    if (cat) startFriends();
   }
 
   function stop() {
@@ -87,56 +94,75 @@ function mount() {
     if (!cat || actionTimer !== undefined || !pending.length) return;
     actionTimer = setTimeout(() => {
       actionTimer = undefined;
-      if (!cat || document.body.classList.contains('terminal-open')) return;
+      if (!cat || !pending.length) return;
       if (motion.matches || areCatsHidden()) { pending.length = 0; return; }
       const next = pending.shift();
-      if (next.action === 'fish') cat.dropTreat(innerWidth / 2, innerHeight / 2);
-      else if (next.action === 'say') cat.say(next.text);
-      else if (next.action === 'summon') summon(next.count);
-      else if (next.action === 'dismiss') { friendCoats = []; stopFriends(); }
+      if (next.action === 'fish') {
+        if (room) room.feed(cat);
+        else cat.dropTreat(innerWidth / 2, innerHeight / 2);
+      } else if (next.action === 'say') {
+        if (room) room.say(next.text);
+        else cat.say(next.text);
+      } else if (next.action === 'pet') cat.pet();
       scheduleAction(next.action === 'say' ? 1200 : 100);
     }, delay);
   }
 
   function receive(detail) {
-    if (detail?.action === 'settings') { sync(); return; }
-    if (!detail) return;
-    if (motion.matches || areCatsHidden()) {
-      if (detail.action === 'dismiss') { friendCoats = []; stopFriends(); }
+    if (detail?.action === 'room-resize') {
+      if (cat && scene === detail.room) scene.resize(cat, friends);
       return;
     }
+    if (detail?.action === 'room') {
+      room = detail.room;
+      if (!room) pending.length = 0;
+      sync();
+      return;
+    }
+    if (detail?.action === 'settings') { sync(); return; }
+    if (!detail) return;
+    // Pack membership belongs to the page even if the visitor switches cats or
+    // exits during the frame download. Only transient actions wait for a sprite.
+    if (detail.action === 'dismiss') { friendCoats = []; stopFriends(); return; }
+    if (motion.matches || areCatsHidden()) {
+      return;
+    }
+    if (detail.action === 'summon') { summon(detail.count); return; }
     pending.push(detail);
     scheduleAction();
   }
 
   function sync() {
-    if (document.body.classList.contains('terminal-open')) {
+    const next = document.body.classList.contains('terminal-open') ? room : document;
+    if (next !== scene) {
       stop();
-    } else {
-      const settings = readKittySettings();
-      const seasonal = catSeason(settings.hat);
-      const coat = { skin: settings.skin, seasonal };
-      if (!cat) {
-        cat = createOneko({
-          ...catOptions, ...coat,
-          onPet: ({ affection }) => recordKittyInteraction('pets', affection),
-          onTreat: ({ affection }) => recordKittyInteraction('treats', affection)
-        });
-      } else if (appearance.skin !== settings.skin || appearance.hat !== settings.hat) {
-        cat.update(coat);
-        for (const friend of friends) friend.update({ seasonal });
-      }
-      appearance = settings;
-      if (!pending.some(item => item.action === 'summon' || item.action === 'dismiss')) startFriends();
-      // The first engine tick restores affection and may show a return greeting.
-      scheduleAction(120);
+      scene = next;
     }
     updateButton();
+    if (!scene) return;
+    const settings = readKittySettings();
+    const seasonal = catSeason(settings.hat);
+    const coat = { skin: settings.skin, seasonal };
+    if (!cat) {
+      cat = createCat({
+        ...catOptions, seasonal, skin: 'classic',
+        onPet: ({ affection }) => recordKittyInteraction('pets', affection),
+        onTreat: ({ affection }) => recordKittyInteraction('treats', affection)
+      });
+      if (coat.skin !== 'classic') cat.update(coat);
+    } else if (appearance.skin !== settings.skin || appearance.hat !== settings.hat) {
+      cat.update(coat);
+      for (const friend of friends) friend.update({ seasonal });
+    }
+    appearance = settings;
+    startFriends();
+    // Allow the first engine tick to restore affection before replaying early commands.
+    scheduleAction(120);
   }
 
   button?.addEventListener('click', () => setCatsHidden(!areCatsHidden()));
   document.addEventListener('dblclick', event => {
-    if (!cat || motion.matches || areCatsHidden()) return;
+    if (!cat || room || motion.matches || areCatsHidden()) return;
     const selection = window.getSelection();
     if (!selection?.rangeCount || !selection.toString().trim()) return;
     // A double-click in an empty gutter can select a word on the other side of it.
@@ -146,7 +172,7 @@ function mount() {
     if (!onSelection) selection.removeAllRanges();
   }, true);
   function keepControlsClickable(event) {
-    if (!cat || event.pointerType === 'touch' || event.buttons) return;
+    if (!cat || room || event.pointerType === 'touch' || event.buttons) return;
     const control = 'a[href],button,input,select,textarea,summary,label,[role="button"]';
     const sprite = event.target.closest?.('[data-oneko-cat]');
     const overControl = sprite
@@ -172,5 +198,9 @@ function mount() {
   sync();
 }
 
-if (document.prerendering) document.addEventListener('prerenderingchange', mount, { once: true });
+// The native engine uses its own document and viewport. In the terminal its entire
+// world is the little frame, while the parent still owns settings, affection and the pack.
+if (window.frameElement?.id === 'kitty-room') {
+  window.frameElement.dispatchEvent(new CustomEvent('xvsf:kitty-engine', { detail: createOneko }));
+} else if (document.prerendering) document.addEventListener('prerenderingchange', mount, { once: true });
 else mount();

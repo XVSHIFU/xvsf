@@ -2,14 +2,54 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolvePath, tokenize, createFilesystem, childNodes } from '../assets/js/terminal/core.mjs';
 import { completeKitty, createCommands } from '../assets/js/terminal/commands.mjs';
+import { createKittyBridge } from '../assets/js/terminal/kitty.mjs';
 
 const kittyCommands = createCommands({ tree: new Map([['/home/cat', { content: 'resident cat' }]]) });
 const runKitty = (raw, kitty = {}) => kittyCommands.execute(raw, { kitty });
 
+test('a fish stays visible in the narrow terminal until the cat walks over', async t => {
+  globalThis.window = new EventTarget();
+  globalThis.ResizeObserver = class { observe() {} };
+  t.after(() => { delete globalThis.window; delete globalThis.ResizeObserver; });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+
+  let centerX = 55;
+  const sprite = {
+    isConnected: true,
+    getBoundingClientRect: () => ({ left: centerX - 32, top: 59, width: 64, height: 64 })
+  };
+  const frame = Object.assign(new EventTarget(), {
+    clientWidth: 110, clientHeight: 115, contentDocument: { querySelector: () => sprite }
+  });
+  const bridge = createKittyBridge(frame);
+  const events = [];
+  window.addEventListener('xvsf:kitty', event => events.push(event.detail));
+  frame.dispatchEvent(new CustomEvent('xvsf:kitty-engine', { detail: () => {} }));
+  bridge.setActive(true);
+  const room = events.at(-1).room;
+  const visits = [];
+  room.feed({
+    dropTreat: (x, y) => visits.push(['fish', x, y]),
+    goTo: point => visits.push(['walk', point.x, point.y]),
+    follow: () => visits.push(['eat'])
+  });
+  t.mock.timers.tick(550);
+  assert.deepEqual(visits, [['fish', 18, 95], ['walk', 18, 95]]);
+  centerX = 21;
+  t.mock.timers.tick(100);
+  assert.deepEqual(visits.at(-1), ['eat']);
+
+  await bridge.apply({ action: 'say', text: '你好' });
+  t.mock.timers.tick(1000);
+  assert.deepEqual(events.map(event => event.action), ['room', 'say']);
+  bridge.setActive(false);
+  assert.equal(events.at(-1).room, null);
+});
+
 test('kitty queries, settings, one-shot effects, help and completion', () => {
   const state = { skin: 'calico', hat: 'auto', stats: { pets: 12, treats: 3, affection: 599 } };
   assert.deepEqual(runKitty('kitty', state), runKitty('kitty status', state));
-  assert.equal(runKitty('kitty', state).output[0].text, 'kitty@xvsf\n毛色    calico\n帽子    auto（节日自动戴）\n好感    ♥♥♥♡♡\n摸过    12 次\n喂过    3 条鱼\n状态    在页面上溜达');
+  assert.equal(runKitty('kitty', state).output[0].text, 'kitty@xvsf\n毛色    calico\n帽子    auto（节日自动戴）\n好感    ♥♥♥♡♡\n摸过    12 次\n喂过    3 条鱼\n状态    在终端左侧');
   assert.deepEqual(runKitty('kitty', state).effects, []);
   const catalog = runKitty('kitty skin', state);
   assert.equal(catalog.output[0].rows.length, 24);
@@ -21,7 +61,7 @@ test('kitty queries, settings, one-shot effects, help and completion', () => {
     ['skin calico','skin',{ skin: 'calico' },'换好了。现在是 calico。'],
     ['hat winter','hat',{ hat: 'winter' },'戴上了 winter。'], ['hat off','hat',{ hat: 'off' },'帽子摘了。'],
     ['summon','summon',{ count: 2 },'喊了 2 个朋友过来。'], ['summon 4','summon',{ count: 4 },'喊了 4 个朋友过来。'],
-    ['dismiss','dismiss',{},'朋友们回家了。'], ['fish','fish',{},'鱼！'], ['say 你好','say',{ text: '你好' },'好，我出去说。'],
+    ['dismiss','dismiss',{},'朋友们回家了。'], ['fish','fish',{},'鱼！'], ['say 你好','say',{ text: '你好' },'你好'],
     ['hide','hide',{},'我去箱子里待着。'], ['show','show',{},'我回来了。']
   ]) {
     const got = runKitty('kitty ' + args, state);
