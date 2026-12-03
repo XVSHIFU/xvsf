@@ -1,9 +1,21 @@
 import { areCatsHidden, createOneko, onCatsHiddenChange, setCatsHidden } from 'oneko/vanilla';
+import { recordKittyInteraction } from './kitty-state.mjs';
 
 function mount() {
   const button = document.querySelector('[data-oneko-toggle]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let cat;
+
+  // Visibility and motion changes can replace the sprite without replacing the instance.
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const sprite of record.addedNodes) {
+        if (!sprite.matches?.('[data-oneko-cat][role="button"]')) continue;
+        sprite.setAttribute('aria-label', '摸摸小猫');
+        sprite.title = '拖动可以把它扔出去，点一下摸摸它';
+      }
+    }
+  }).observe(document.body, { childList: true });
 
   function updateButton() {
     if (!button) return;
@@ -34,13 +46,30 @@ function mount() {
         reducedMotion: 'hide',
         perchOnHover: true,
         napWhileTyping: true,
-        followFocus: true
+        followFocus: true,
+        grabbable: true,
+        treats: true,
+        pettable: true,
+        affection: true,
+        timeOfDay: true,
+        onPet: ({ affection }) => recordKittyInteraction('pets', affection),
+        onTreat: ({ affection }) => recordKittyInteraction('treats', affection)
       });
     }
     updateButton();
   }
 
   button?.addEventListener('click', () => setCatsHidden(!areCatsHidden()));
+  document.addEventListener('dblclick', event => {
+    if (!cat || motion.matches || areCatsHidden()) return;
+    const selection = window.getSelection();
+    if (!selection?.rangeCount || !selection.toString().trim()) return;
+    // A double-click in an empty gutter can select a word on the other side of it.
+    const onSelection = [...selection.getRangeAt(0).getClientRects()].some(rect =>
+      event.clientX >= rect.left && event.clientX <= rect.right &&
+      event.clientY >= rect.top && event.clientY <= rect.bottom);
+    if (!onSelection) selection.removeAllRanges();
+  }, true);
   onCatsHiddenChange(updateButton);
   motion.addEventListener('change', updateButton);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });

@@ -128,6 +128,9 @@ body.layout-archives .timeline-dot { background: color-mix(in srgb, var(--x-acce
   cursor: pointer;
 }
 [data-oneko-cat] { view-transition-name: var(--x-page-vt, site-cat); }
+@media (hover: none) and (pointer: coarse) {
+  [data-oneko-cat] { pointer-events: none !important; }
+}
 html::view-transition-old(site-cat) { animation: none; opacity: 0; }
 html::view-transition-new(site-cat) { animation: none; mix-blend-mode: normal; }
 /* The library reads these properties from the speech bubble and its SVG tail. */
