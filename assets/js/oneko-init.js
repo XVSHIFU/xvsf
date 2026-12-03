@@ -1,10 +1,15 @@
 import { areCatsHidden, createOneko, onCatsHiddenChange, setCatsHidden } from 'oneko/vanilla';
-import { recordKittyInteraction } from './kitty-state.mjs';
+import { readKittySettings, recordKittyInteraction } from './kitty-state.mjs';
+
+export { areCatsHidden, setCatsHidden };
 
 function mount() {
   const button = document.querySelector('[data-oneko-toggle]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const pending = [];
   let cat;
+  let appearance;
+  let actionTimer;
 
   // Visibility and motion changes can replace the sprite without replacing the instance.
   new MutationObserver(records => {
@@ -26,35 +31,66 @@ function mount() {
   }
 
   function stop() {
+    clearTimeout(actionTimer);
+    actionTimer = undefined;
     cat?.destroy();
     cat = undefined;
+  }
+
+  function scheduleAction(delay = 0) {
+    if (!cat || actionTimer !== undefined || !pending.length) return;
+    actionTimer = setTimeout(() => {
+      actionTimer = undefined;
+      if (!cat || document.body.classList.contains('terminal-open')) return;
+      if (motion.matches || areCatsHidden()) { pending.length = 0; return; }
+      const next = pending.shift();
+      if (next.action === 'fish') cat.dropTreat(innerWidth / 2, innerHeight / 2);
+      else if (next.action === 'say') cat.say(next.text);
+      scheduleAction(next.action === 'say' ? 1200 : 100);
+    }, delay);
+  }
+
+  function receive(detail) {
+    if (detail?.action === 'settings') { sync(); return; }
+    if (!detail || motion.matches || areCatsHidden()) return;
+    pending.push(detail);
+    scheduleAction();
   }
 
   function sync() {
     if (document.body.classList.contains('terminal-open')) {
       stop();
-    } else if (!cat) {
-      cat = createOneko({
-        skin: 'classic',
-        meow: false,
-        laserPointer: false,
-        seasonal: true,
-        persistPosition: true,
-        bubbleEnabled: true,
-        followCursor: true,
-        sleepEnabled: true,
-        reducedMotion: 'hide',
-        perchOnHover: true,
-        napWhileTyping: true,
-        followFocus: true,
-        grabbable: true,
-        treats: true,
-        pettable: true,
-        affection: true,
-        timeOfDay: true,
-        onPet: ({ affection }) => recordKittyInteraction('pets', affection),
-        onTreat: ({ affection }) => recordKittyInteraction('treats', affection)
-      });
+    } else {
+      const settings = readKittySettings();
+      const seasonal = settings.hat === 'auto' ? true : settings.hat === 'off' ? false : settings.hat;
+      const coat = { skin: settings.skin, seasonal };
+      if (!cat) {
+        cat = createOneko({
+          ...coat,
+          meow: false,
+          laserPointer: false,
+          persistPosition: true,
+          bubbleEnabled: true,
+          followCursor: true,
+          sleepEnabled: true,
+          reducedMotion: 'hide',
+          perchOnHover: true,
+          napWhileTyping: true,
+          followFocus: true,
+          grabbable: true,
+          treats: true,
+          pettable: true,
+          affection: true,
+          timeOfDay: true,
+          onPet: ({ affection }) => recordKittyInteraction('pets', affection),
+          onTreat: ({ affection }) => recordKittyInteraction('treats', affection)
+        });
+      } else if (appearance.skin !== settings.skin || appearance.hat !== settings.hat) {
+        cat.update(coat);
+      }
+      appearance = settings;
+      // The first engine tick restores affection and may show a return greeting.
+      scheduleAction(120);
     }
     updateButton();
   }
@@ -81,10 +117,17 @@ function mount() {
   }
   document.addEventListener('pointermove', keepControlsClickable, { passive: true });
   document.addEventListener('pointerover', keepControlsClickable, { passive: true });
-  onCatsHiddenChange(updateButton);
-  motion.addEventListener('change', updateButton);
+  function visibilityChanged() {
+    if (motion.matches || areCatsHidden()) pending.length = 0;
+    updateButton();
+  }
+  onCatsHiddenChange(visibilityChanged);
+  motion.addEventListener('change', visibilityChanged);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('xvsf:kitty', event => receive(event.detail));
+  window.dispatchEvent(new CustomEvent('xvsf:kitty-ready', { detail: receive }));
+  window.addEventListener('storage', event => { if (event.key === 'xvsf-kitty' || event.key === null) sync(); });
+  window.addEventListener('pagehide', () => { pending.length = 0; stop(); });
   window.addEventListener('pageshow', sync);
   sync();
 }

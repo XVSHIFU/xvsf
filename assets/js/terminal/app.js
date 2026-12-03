@@ -1,4 +1,5 @@
 import { phrases } from '@params';
+import { createKittyBridge } from './kitty.mjs';
 import { resolvePath, tokenize, childNodes, createFilesystem } from './core.mjs';
 import { readResource, createSearch } from './content.mjs';
 import { createCommands, descriptions, usage } from './commands.mjs';
@@ -102,7 +103,7 @@ $('#identity').hidden=false;dev.classList.remove('booting');ready=true;startPet(
 function openDev(){host.hidden=false;syncTheme();previousInputMode=document.documentElement.dataset.terminalInput||'pointer';host.dataset.inputMode=previousInputMode;previousFocus=entry;previousScroll=window.scrollY;previousOverflow=document.body.style.overflow;pageInert=[...document.body.children].filter(n=>n!==host).map(n=>[n,n.inert]);pageInert.forEach(([n])=>n.inert=true);document.body.classList.add('terminal-open');document.documentElement.classList.add('terminal-open');dev.hidden=false;document.body.style.overflow='hidden';startup(true);
 $('#exit').focus({preventScroll:true})}
 
-function closeDev(){commandEpoch++;clearTimeout(foldTimer);foldTimer=null;bootVersion++;bootTimers.forEach(clearTimeout);bootTimers=[];stopPet();closeReader(false);dev.hidden=true;pageInert.forEach(([n,value])=>n.inert=value);pageInert=[];document.body.style.overflow=previousOverflow;document.body.classList.remove('terminal-open');document.documentElement.classList.remove('terminal-open');host.hidden=true;window.scrollTo(0,previousScroll);host.dataset.inputMode=previousInputMode;document.documentElement.dataset.terminalInput=previousInputMode;previousFocus?.focus({preventScroll:true})}
+function closeDev(){pageKitty.cancelClose();commandEpoch++;clearTimeout(foldTimer);foldTimer=null;bootVersion++;bootTimers.forEach(clearTimeout);bootTimers=[];stopPet();closeReader(false);dev.hidden=true;pageInert.forEach(([n,value])=>n.inert=value);pageInert=[];document.body.style.overflow=previousOverflow;document.body.classList.remove('terminal-open');document.documentElement.classList.remove('terminal-open');host.hidden=true;window.scrollTo(0,previousScroll);host.dataset.inputMode=previousInputMode;document.documentElement.dataset.terminalInput=previousInputMode;previousFocus?.focus({preventScroll:true})}
 
 function toggleTree(){const show=$('#drawer').hidden;
 $('#drawer').hidden=!show;
@@ -121,8 +122,9 @@ function closeReader(focus=true){readerVersion++;readerAbort?.abort();readerAbor
 $('#terminal-overview').inert=false;if(focus){focusInput();say(pick('return'))}}
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==readerFrame?.contentWindow||event.data?.channel!=='xvsf-terminal'||reader.hidden)return;const message=event.data;if(message.type==='ready'){clearTimeout(readerTimer);if(readingPost)rememberReading(readingPost);syncTheme();readerFrame.contentWindow.postMessage({channel:'xvsf-terminal',type:'focus'},location.origin)}else if(message.type==='close')closeReader();else if(message.type==='clear')startup(false);else if(message.type==='navigate'){try{const url=new URL(message.url);if(url.origin!==location.origin)return;const match=posts.find(post=>new URL(post.canonical).pathname===url.pathname);if(match)showReader(match,url.hash);else location.href=url.href}catch{}}});
 function reply(message){const m=message.trim().toLowerCase(),language=/[\u3400-\u9fff]/u.test(m)||/^(hi|meow|miao)[!.\s]*$/u.test(m)?'zh':'en';let pool='fallback';if(/喵|meow|miao|咪呜|猫语/.test(m))pool='meow';else if(/累|难过|烦|压力|伤心|难受|sad|stress|upset/.test(m))pool='comfort';else if(/睡|困|晚安|sleep|tired/.test(m))pool='night';else if(/猫|摸|蹭|抱|可爱|cat|purr|cute/.test(m))pool='cuddle';else if(/你好|hello|\bhi\b|嗨|hey|早上好/.test(m))pool='greet';else if(/安全|审计|java|漏洞|security/.test(m))pool='security';else if(/agent|ai|上下文|code|代码|编程/.test(m))pool='code';else if(/吃|鱼|饿|fish|food/.test(m))pool='feed';else if(/谢|thanks|thank you/.test(m))pool='cuddle';else if(/文章|阅读|读书|read|book/.test(m))pool='reading';else if(/玩|毛线|球|play|yarn/.test(m))pool='play';else if(/help|帮助|怎么/.test(m)){return 'pet hi · pet 你好 · pet 喵喵 · help pet'}return pick(pool,language)}
+const pageKitty = createKittyBridge(closeDev);
 const commands = createCommands({ tree, posts, manifest, manifestURL: new URL(config.manifest, location.href).href, search: searchPosts, reply });
-function renderResult(parent, result) {
+async function renderResult(parent, result) {
   for (const item of result.output) {
     if (item.type === 'text') out(parent, item.text, item.tone);
     else if (item.type === 'pre') parent.append(el('pre', item.text));
@@ -143,6 +145,7 @@ function renderResult(parent, result) {
       case 'say': say(effect.text); break;
       case 'phrase': say(pick(effect.pool)); break;
       case 'pet': petCommand(effect.action); break;
+      case 'kitty': await pageKitty.apply(effect); break;
     }
   }
 }
@@ -153,13 +156,13 @@ async function run(raw) {
   const parent = record(raw), epoch = commandEpoch;
   let loading;
   try {
-    let result = commands.execute(raw, { cwd, history: [...history], info, pet: { ...petState }, trail: trailText(), trailCount: readingTrail.length, lastPost });
+    let result = commands.execute(raw, { cwd, history: [...history], info, pet: { ...petState }, kitty: pageKitty.state(), trail: trailText(), trailCount: readingTrail.length, lastPost });
     if (result instanceof Promise) {
       loading = el('p', 'searching…', 'muted'); parent.append(loading);
       result = await result;
     }
     if (epoch !== commandEpoch || dev.hidden || !parent.isConnected) return;
-    renderResult(parent, result);
+    await renderResult(parent, result);
   } catch (error) {
     if (epoch !== commandEpoch || dev.hidden || !parent.isConnected) return;
     out(parent, error.message, 'error'); say(pick('error'));
