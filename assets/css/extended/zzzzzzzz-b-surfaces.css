@@ -7,14 +7,14 @@ body { font-family: var(--x-font-body); text-autospace: normal; }
 :is(h1, h2, h3, h4) { text-wrap: balance; }
 p { text-wrap: pretty; }
 time, .taxonomy-selector-count { font-family: var(--x-font-mono); font-variant-numeric: tabular-nums; }
-body:where(:not(.layout-archives)) .header .compact-nav .logo a,
+body .header .compact-nav .logo a,
 body .main :is(.post-title, .journal-page-header h1) {
   font-family: var(--x-font-display);
   font-weight: 400;
   letter-spacing: .02em;
 }
 
-html[data-theme] body:where(:not(.layout-archives)) .header {
+html[data-theme] body .header {
   position: sticky;
   top: 0;
   z-index: 50;
@@ -101,10 +101,11 @@ html body :focus-visible { outline: 2px solid var(--x-focus); outline-offset: 3p
 .main .taxonomy-explorer { border-radius: var(--x-radius-tile); }
 .taxonomy-explorer :is(.taxonomy-selector, .taxonomy-latest) { border-radius: var(--x-radius-inner); }
 
-body.layout-archives {
+/* Archive content keeps its original type; the site header stays the same on every page. */
+body.layout-archives { --x-paper: none; }
+body.layout-archives .main {
   --font-body: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
   --font-heading: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
-  --x-paper: none;
   font-family: var(--font-body);
   text-autospace: no-autospace;
 }
