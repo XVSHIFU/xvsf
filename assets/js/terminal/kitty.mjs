@@ -3,6 +3,7 @@ import { readKittySettings, readKittyStats, saveKittySetting } from '../kitty-st
 export function createKittyBridge(closeTerminal) {
   let runtime;
   let closeTimer;
+  let requestedHidden;
 
   function cancelClose() {
     clearTimeout(closeTimer);
@@ -11,7 +12,8 @@ export function createKittyBridge(closeTerminal) {
 
   function state() {
     let hidden;
-    if (runtime) hidden = runtime.areCatsHidden();
+    if (requestedHidden !== undefined) hidden = requestedHidden;
+    else if (runtime) hidden = runtime.areCatsHidden();
     else {
       try { hidden = localStorage.getItem('oneko:hidden') === '1'; }
       catch { hidden = document.querySelector('[data-oneko-toggle]')?.getAttribute('aria-pressed') === 'false'; }
@@ -25,8 +27,14 @@ export function createKittyBridge(closeTerminal) {
       window.dispatchEvent(new CustomEvent('xvsf:kitty', { detail: { action: 'settings' } }));
     } else if (effect.action === 'hide' || effect.action === 'show') {
       // Use the footer's module instance, including its in-memory private browsing state.
-      runtime ??= await import(document.getElementById('xvsf-kitty-loader').dataset.module);
-      runtime.setCatsHidden(effect.action === 'hide');
+      const hidden = effect.action === 'hide';
+      requestedHidden = hidden;
+      try {
+        runtime ??= await import(document.getElementById('xvsf-kitty-loader').dataset.module);
+        if (requestedHidden === hidden) runtime.setCatsHidden(hidden);
+      } finally {
+        if (requestedHidden === hidden) requestedHidden = undefined;
+      }
     } else {
       window.dispatchEvent(new CustomEvent('xvsf:kitty', { detail: effect }));
       closeTimer ??= setTimeout(closeTerminal, 700);

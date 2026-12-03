@@ -1,8 +1,9 @@
 {{- /* Leave the package's optional skin sheets available as a separate lazy import. */ -}}
+{{- $skinSheets := "" -}}
 {{- range resources.Match "assets/js/skin-sheets-*.js" -}}
-  {{- $published := .RelPermalink -}}
+  {{- $skinSheets = .RelPermalink -}}
 {{- end -}}
-{{- $cat := resources.Get "js/oneko-init.js" | js.Build (dict "targetPath" "assets/js/oneko.js" "format" "esm" "minify" true "externals" (slice "./skin-sheets-*.js")) | fingerprint -}}
+{{- $cat := resources.Get "js/oneko-init.js" | js.Build (dict "targetPath" "assets/js/oneko.js" "format" "esm" "minify" true "externals" (slice "./skin-sheets-*.js") "params" (dict "skinSheets" $skinSheets)) | fingerprint -}}
 <script id="xvsf-kitty-loader" data-module="{{ $cat.RelPermalink }}">
 (() => {
     const pending = [];

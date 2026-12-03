@@ -2,7 +2,7 @@ import { phrases } from '@params';
 import { createKittyBridge } from './kitty.mjs';
 import { resolvePath, tokenize, childNodes, createFilesystem } from './core.mjs';
 import { readResource, createSearch } from './content.mjs';
-import { createCommands, descriptions, usage } from './commands.mjs';
+import { completeKitty, createCommands, descriptions, usage } from './commands.mjs';
 
 export async function mountTerminal(entry, config) {
   const [manifest, markup, css] = await Promise.all([readResource(config.manifest), readResource(config.template, 'text'), readResource(config.cssUrl, 'text')]);
@@ -169,7 +169,32 @@ async function run(raw) {
   } finally { loading?.remove(); }
   syncInput(); if (raw !== 'clear' && reader.hidden && !dev.hidden) atPrompt(); announce('done');
 }
-function complete(){const raw=input.value,tokens=tokenize(raw,true),space=/\s$/.test(raw);let options=[];if(tokens.length<2&&!space){options=Object.keys(descriptions).filter(k=>k.startsWith(tokens[0]||''))}else{const cmd=tokens[0],part=space?'':tokens.at(-1);if(cmd==='pet'){options=['status','nap','wake','feed','play','quiet','auto'].filter(x=>x.startsWith(part)).map(x=>'pet '+x)}else if(['ls','cd','cat','open'].includes(cmd)){const slash=part.lastIndexOf('/'),prefix=slash<0?'':part.slice(0,slash+1),leaf=slash<0?part:part.slice(slash+1);options=children(resolve(prefix||'.')).filter(([p,n])=>p.slice(p.lastIndexOf('/')+1).startsWith(leaf)&&(cmd!=='cd'||n.type==='dir')).map(([p,n])=>cmd+' '+JSON.stringify(prefix+p.slice(p.lastIndexOf('/')+1)+(n.type==='dir'?'/':'')))}}if(options.length===1){input.value=options[0]+(options[0].includes('/')?'':' ');syncInput()}else if(options.length>1){out(record(raw),options.join('\n'),'muted');atPrompt()}focusInput()}
+function complete() {
+  const raw = input.value, tokens = tokenize(raw, true), space = /\s$/.test(raw);
+  let options = [];
+  if (tokens.length < 2 && !space) {
+    options = Object.keys(descriptions).filter(k => k.startsWith(tokens[0] || ''));
+  } else {
+    const cmd = tokens[0], part = space ? '' : tokens.at(-1);
+    if (cmd === 'kitty') {
+      options = completeKitty(space ? [...tokens.slice(1), ''] : tokens.slice(1));
+    } else if (cmd === 'pet') {
+      options = ['status','nap','wake','feed','play','quiet','auto'].filter(x => x.startsWith(part)).map(x => 'pet ' + x);
+    } else if (['ls','cd','cat','open'].includes(cmd)) {
+      const slash = part.lastIndexOf('/'), prefix = slash < 0 ? '' : part.slice(0, slash + 1), leaf = slash < 0 ? part : part.slice(slash + 1);
+      options = children(resolve(prefix || '.')).filter(([p,n]) => p.slice(p.lastIndexOf('/') + 1).startsWith(leaf) && (cmd !== 'cd' || n.type === 'dir'))
+        .map(([p,n]) => cmd + ' ' + JSON.stringify(prefix + p.slice(p.lastIndexOf('/') + 1) + (n.type === 'dir' ? '/' : '')));
+    }
+  }
+  if (options.length === 1) {
+    input.value = options[0] + (options[0].includes('/') ? '' : ' ');
+    syncInput();
+  } else if (options.length > 1) {
+    out(record(raw), options.join('\n'), 'muted');
+    atPrompt();
+  }
+  focusInput();
+}
 $('#post-count').textContent=posts.length+' mounted · ls /posts';function treeIcon(kind){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','tree-icon');svg.setAttribute('aria-hidden','true');const paths=kind==='dir'?[['folder-closed','M3 6h7l2 2h9v12H3Z'],['folder-open','M3 8V5h7l2 2h8v3M3 10h19l-4 10H3Z']]:kind==='link'?[['','M13 4h7v7M20 4l-9 9M9 4H4v16h16v-5']]:[['','M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6M9 16h6']];paths.forEach(([cls,d])=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);svg.append(p)});return svg}
 function mountTree(path,container){children(path).forEach(([p,n])=>{const name=p.slice(p.lastIndexOf('/')+1);if(n.type==='dir'){const d=el('details'),s=el('summary',undefined,'tree-summary');d.dataset.path=p;s.append(treeIcon('dir'),el('span',name,'tree-label'),el('span',String(children(p).length),'tree-count'));d.append(s);const child=el('div',undefined,'tree-children');mountTree(p,child);d.append(child);container.append(d)}else{const a=el('a',undefined,'tree-file');a.dataset.path=p;a.href=n.post?.canonical||n.href||'#'+encodeURIComponent(p);a.append(treeIcon(n.type==='link'?'link':'file'),el('span',name,'tree-label'));a.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();
 $('#drawer').hidden=true;
