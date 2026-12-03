@@ -7,6 +7,33 @@ import { createKittyBridge } from '../assets/js/terminal/kitty.mjs';
 const kittyCommands = createCommands({ tree: new Map([['/home/cat', { content: 'resident cat' }]]) });
 const runKitty = (raw, kitty = {}) => kittyCommands.execute(raw, { kitty });
 
+test('only the current terminal entrance can finish a seating greeting', async t => {
+  globalThis.window = new EventTarget();
+  globalThis.ResizeObserver = class { observe() {} };
+  t.after(() => { delete globalThis.window; delete globalThis.ResizeObserver; });
+
+  const arrival = Promise.withResolvers();
+  const frame = Object.assign(new EventTarget(), {
+    getAnimations: () => [{ finished: arrival.promise }]
+  });
+  const bridge = createKittyBridge(frame);
+  let greetings = 0;
+  window.addEventListener('xvsf:kitty', event => {
+    if (event.detail.action === 'seated') greetings++;
+  });
+  frame.dispatchEvent(new CustomEvent('xvsf:kitty-engine', { detail: () => {} }));
+  bridge.setActive(true);
+  const previous = bridge.greetWhenSeated();
+  bridge.setActive(false);
+  bridge.setActive(true);
+  const current = bridge.greetWhenSeated();
+
+  assert.equal(greetings, 0);
+  arrival.resolve();
+  await Promise.all([previous, current]);
+  assert.equal(greetings, 1);
+});
+
 test('a fish stays visible in the narrow terminal until the cat walks over', async t => {
   globalThis.window = new EventTarget();
   globalThis.ResizeObserver = class { observe() {} };

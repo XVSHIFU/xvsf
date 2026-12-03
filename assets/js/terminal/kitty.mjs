@@ -1,3 +1,4 @@
+import { isOnekoSkin } from 'oneko/vanilla';
 import { readKittySettings, readKittyStats, saveKittySetting } from '../kitty-state.mjs';
 
 export function createKittyBridge(frame, say, onUnavailable) {
@@ -7,6 +8,7 @@ export function createKittyBridge(frame, say, onUnavailable) {
   let loading = false;
   let active = false;
   let feedingTimer;
+  let seatRequest = 0;
 
   function send(detail) {
     window.dispatchEvent(new CustomEvent('xvsf:kitty', { detail }));
@@ -21,6 +23,7 @@ export function createKittyBridge(frame, say, onUnavailable) {
 
   const room = {
     say,
+    react: (text, kind = 'action') => say(text, kind),
     createCat(options, friendIndex) {
       const friend = friendIndex !== undefined;
       const place = seat(friendIndex);
@@ -83,10 +86,22 @@ export function createKittyBridge(frame, say, onUnavailable) {
     ], { duration: 460, easing: 'steps(1, end)' });
   }
 
+  async function greetWhenSeated() {
+    if (!active) return;
+    const request = ++seatRequest;
+    // A returning visitor is already seated. On first entry, wait for the hatch to settle.
+    try { await Promise.all(frame.getAnimations().map(animation => animation.finished)); }
+    catch { return; }
+    if (request === seatRequest) send({ action: 'seated' });
+  }
+
   function setActive(value) {
     if (active === value) return;
     active = value;
-    if (!active) clearTimeout(feedingTimer);
+    if (!active) {
+      seatRequest++;
+      clearTimeout(feedingTimer);
+    }
     if (!active || engine) {
       send({ action: 'room', room: active ? room : null });
       return;
@@ -119,12 +134,12 @@ export function createKittyBridge(frame, say, onUnavailable) {
       try { hidden = localStorage.getItem('oneko:hidden') === '1'; }
       catch { hidden = document.querySelector('[data-oneko-toggle]')?.getAttribute('aria-pressed') === 'false'; }
     }
-    return { ...readKittySettings(), hidden, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, stats: readKittyStats() };
+    return { ...readKittySettings(isOnekoSkin), hidden, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, stats: readKittyStats() };
   }
 
   async function apply(effect) {
     if (effect.action === 'skin' || effect.action === 'hat') {
-      saveKittySetting(effect.action, effect[effect.action]);
+      saveKittySetting(effect.action, effect[effect.action], isOnekoSkin);
       send({ action: 'settings' });
     } else if (effect.action === 'hide' || effect.action === 'show') {
       // Use the footer's module instance, including its in-memory private browsing state.
@@ -141,5 +156,5 @@ export function createKittyBridge(frame, say, onUnavailable) {
     }
   }
 
-  return { state, apply, setActive, bracePaws };
+  return { state, apply, setActive, bracePaws, greetWhenSeated };
 }

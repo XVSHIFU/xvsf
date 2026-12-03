@@ -1,9 +1,7 @@
-import { isOnekoSkin } from 'oneko/vanilla';
-
 export const MAX_AFFECTION = 999;
 export const KITTY_HATS = ['auto', 'off', 'halloween', 'winter', 'newYear'];
 
-export function readKittySettings() {
+export function readKittySettings(isOnekoSkin) {
   let saved = window.xvsfKittySessionSettings;
   if (!saved) {
     try { saved = JSON.parse(localStorage.getItem('xvsf-kitty')); } catch {}
@@ -14,8 +12,8 @@ export function readKittySettings() {
   };
 }
 
-export function saveKittySetting(key, value) {
-  const settings = { ...readKittySettings(), [key]: value };
+export function saveKittySetting(key, value, isOnekoSkin) {
+  const settings = { ...readKittySettings(isOnekoSkin), [key]: value };
   try {
     localStorage.setItem('xvsf-kitty', JSON.stringify(settings));
     delete window.xvsfKittySessionSettings;

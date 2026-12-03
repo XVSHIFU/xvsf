@@ -125,11 +125,15 @@ function startup(animate, recallLog = true) {
     if (version !== bootVersion || dev.hidden) return;
     ready = true;
     dev.classList.remove('booting');
+    function seat() {
+      overview.dataset.entrance = 'seated';
+      if (!recallLog && pet.dataset.companion === 'kitty') pageKitty.greetWhenSeated();
+    }
     if (animate && !reduced.matches && pet.dataset.companion === 'kitty') {
       overview.dataset.entrance = 'braced';
       pageKitty.bracePaws();
-      bootTimers.push(setTimeout(() => { overview.dataset.entrance = 'seated'; }, 120));
-    } else overview.dataset.entrance = 'seated';
+      bootTimers.push(setTimeout(seat, 120));
+    } else seat();
     if (recallLog) scheduleBootFold();
     else {
       setBootFolded(true);
@@ -179,13 +183,18 @@ window.addEventListener('message',event=>{if(event.origin!==location.origin||eve
 function reply(message){const m=message.trim().toLowerCase(),language=/[\u3400-\u9fff]/u.test(m)||/^(hi|meow|miao)[!.\s]*$/u.test(m)?'zh':'en';let pool='fallback';if(/喵|meow|miao|咪呜|猫语/.test(m))pool='meow';else if(/累|难过|烦|压力|伤心|难受|sad|stress|upset/.test(m))pool='comfort';else if(/睡|困|晚安|sleep|tired/.test(m))pool='night';else if(/猫|摸|蹭|抱|可爱|cat|purr|cute/.test(m))pool='cuddle';else if(/你好|hello|\bhi\b|嗨|hey|早上好/.test(m))pool='greet';else if(/安全|审计|java|漏洞|security/.test(m))pool='security';else if(/agent|ai|上下文|code|代码|编程/.test(m))pool='code';else if(/吃|鱼|饿|fish|food/.test(m))pool='feed';else if(/谢|thanks|thank you/.test(m))pool='cuddle';else if(/文章|阅读|读书|read|book/.test(m))pool='reading';else if(/玩|毛线|球|play|yarn/.test(m))pool='play';else if(/help|帮助|怎么/.test(m)){return 'pet hi · pet 你好 · pet 喵喵 · help pet'}return pick(pool,language)}
 let preferredCompanion = 'kitty';
 const pet = $('#pet');
-const pageKitty = createKittyBridge($('#kitty-room'), text => {
+const pageKitty = createKittyBridge($('#kitty-room'), (text, kind = 'command') => {
   if (dev.hidden || !reader.hidden || pet.dataset.companion !== 'kitty') return;
-  clearTimeout(bubbleTimer);
   const bubble = $('#bubble');
+  if (kind !== 'command') {
+    if (!ready || document.hidden || (kind === 'idle' && readingScrollback)) return;
+    if (!bubble.hidden && (bubble.dataset.kind === 'command' || kind === 'idle')) return;
+  }
+  clearTimeout(bubbleTimer);
+  bubble.dataset.kind = kind;
   bubble.textContent = text;
   bubble.hidden = false;
-  announce(text);
+  if (kind !== 'idle') announce(text);
   bubbleTimer = setTimeout(() => bubble.hidden = true, 3400);
 }, () => {
   if (!dev.hidden) {
@@ -205,6 +214,7 @@ function selectCompanion(name = preferredCompanion) {
   }
   pet.dataset.companion = next;
   pageKitty.setActive(next === 'kitty' && !dev.hidden);
+  if (changed && ready && next === 'kitty') pageKitty.greetWhenSeated();
   if (next === 'kitty') $('.pet-label').textContent = 'kitty · ' + settings.skin;
   else if (changed && ready) startPet(false);
   else syncPetLabel();
