@@ -21,3 +21,100 @@
 @media(prefers-reduced-motion:reduce){.boot-window,.boot-window .boot{transition:none}}
 
 :host{all:initial;position:fixed;inset:0;z-index:2147483000;display:block;color:var(--ink)}:host([hidden]){display:none!important}.dev{z-index:1}.reader{grid-template-rows:minmax(0,1fr)}.reader-frame{display:block;width:100%;height:100%;border:0;background:var(--bg)}.reader-error{padding:40px;font:16px/1.65 var(--mono)}
+
+/* The two residents share the original portrait, speech bubble and status line. */
+.companion-art {
+  --art-height: 128px;
+  position: relative;
+  height: var(--art-height);
+}
+.kitty-hatch,
+.kitty-pet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.kitty-hatch {
+  --covered: 0px;
+  --hatch-time: 380ms;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(0 0 var(--covered));
+  transition: clip-path var(--hatch-time) cubic-bezier(.22, 1, .36, 1);
+}
+.kitty-hatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-bottom: 1px solid var(--line);
+  transform: translateY(calc(0px - var(--covered)));
+  transition: transform var(--hatch-time) cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+#kitty-room {
+  display: block;
+  width: 100%;
+  height: var(--art-height);
+  border: 0;
+  pointer-events: none;
+  transition: transform var(--hatch-time) cubic-bezier(.22, 1, .36, 1);
+}
+.kitty-pet { padding: 0; }
+.pet[data-companion="kitty"] .pet-art,
+.pet[data-companion="pet"] :is(.kitty-hatch, .kitty-pet) { display: none; }
+.bubble-slot { height: auto; min-height: var(--speech-space, 80px); }
+.pet[data-companion="kitty"] .bubble {
+  padding-inline: 6px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.booting :is(.identity-info, .bubble-slot, .pet-label, .kitty-pet),
+.booting .pet[data-companion="pet"] .companion-art { visibility: hidden; }
+.terminal-overview[data-entrance="waiting"] .kitty-hatch { --covered: calc(var(--art-height) - 1px); }
+.terminal-overview[data-entrance="peek"] .kitty-hatch {
+  --covered: calc(var(--art-height) - 14px);
+  --hatch-time: 140ms;
+}
+.terminal-overview:is([data-entrance="waiting"], [data-entrance="peek"]) #kitty-room {
+  transform: translateY(calc(46px - var(--art-height)));
+}
+.terminal-overview[data-entrance="braced"] .kitty-hatch {
+  --covered: calc(var(--art-height) - 40px);
+  --hatch-time: 100ms;
+}
+.terminal-overview[data-entrance="braced"] #kitty-room {
+  transform: translateY(calc(52px - var(--art-height)));
+}
+
+/* During startup the log hands its place to the site details. Recalling it
+   with the wheel or keyboard still opens the full-width history above them. */
+.terminal-overview[data-boot-intro] {
+  position: relative;
+  --log-top: 40px;
+  --log-start: 311px;
+  --log-end: 40px;
+}
+.terminal-overview[data-boot-intro] .boot-window {
+  position: absolute;
+  z-index: 1;
+  inset: var(--log-top) var(--log-end) auto var(--log-start);
+  max-height: calc(100% - var(--log-top));
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .companion-art { --art-height: 115px; }
+  .pet { --speech-space: 100px; }
+  .terminal-overview[data-boot-intro] { --log-top: 34px; --log-start: 150px; --log-end: 16px; }
+}
+@media (max-height: 650px) {
+  .companion-art { --art-height: 95px; }
+  .terminal-overview[data-boot-intro] { --log-top: 10px; --log-start: 230px; }
+}
+@media (max-width: 700px) and (max-height: 650px) {
+  .terminal-overview[data-boot-intro] { --log-start: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kitty-hatch, .kitty-hatch::after, #kitty-room { transition: none; }
+}
