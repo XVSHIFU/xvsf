@@ -9,9 +9,10 @@
     const pending = [];
     const buffer = event => pending.push(event.detail);
     window.addEventListener('xvsf:kitty', buffer);
+    window.addEventListener('pagehide', () => { pending.length = 0; }, { once: true });
     window.addEventListener('xvsf:kitty-ready', event => {
         window.removeEventListener('xvsf:kitty', buffer);
-        pending.forEach(event.detail);
+        pending.splice(0).forEach(event.detail);
     }, { once: true });
 })();
 </script>

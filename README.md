@@ -164,3 +164,5 @@ MIT。PaperMod 保留其 [MIT 许可证](themes/PaperMod/LICENSE)。项目与友
 ## 第三方组件
 
 像素猫使用 [oneko 0.6.1](https://github.com/0xdhrv/oneko)，代码采用 MIT 许可证，随站点打包。经典猫图像源自 Masayuki Koba 的 X11 oneko，来源见[项目的美术署名](https://github.com/0xdhrv/oneko/blob/main/docs/skins.md)。
+
+页面使用 oneko 的拖拽、键盘摸猫、喂鱼、好感记忆和昼夜作息。小猫会钻进页脚纸箱、推落玩具，也会在指定位置说出台词或作者的批注。终端输入 `help kitty` 可查看换毛色、戴帽子、召唤猫队和显隐的用法。经典毛色随小猫加载，其余 23 种在首次使用时下载。

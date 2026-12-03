@@ -25,8 +25,8 @@ function mount() {
   new MutationObserver(records => {
     for (const record of records) {
       for (const sprite of record.addedNodes) {
-        if (!sprite.matches?.('[data-oneko-cat][role="button"]')) continue;
-        sprite.setAttribute('aria-label', '摸摸小猫');
+        if (!sprite.matches?.('[data-oneko-cat]')) continue;
+        if (sprite.getAttribute('role') === 'button') sprite.setAttribute('aria-label', '摸摸小猫');
         sprite.title = '拖动可以把它扔出去，点一下摸摸它';
       }
     }
