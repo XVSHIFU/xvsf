@@ -70,6 +70,17 @@ function mount() {
       event.clientY >= rect.top && event.clientY <= rect.bottom);
     if (!onSelection) selection.removeAllRanges();
   }, true);
+  function keepControlsClickable(event) {
+    if (!cat || event.pointerType === 'touch' || event.buttons) return;
+    const control = 'a[href],button,input,select,textarea,summary,label,[role="button"]';
+    const sprite = event.target.closest?.('[data-oneko-cat]');
+    const overControl = sprite
+      ? document.elementsFromPoint(event.clientX, event.clientY).some(el => !el.closest('[data-oneko-cat]') && el.closest(control))
+      : Boolean(event.target.closest?.(control));
+    document.body.toggleAttribute('data-oneko-over-control', overControl);
+  }
+  document.addEventListener('pointermove', keepControlsClickable, { passive: true });
+  document.addEventListener('pointerover', keepControlsClickable, { passive: true });
   onCatsHiddenChange(updateButton);
   motion.addEventListener('change', updateButton);
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
