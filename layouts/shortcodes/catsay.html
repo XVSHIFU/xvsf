@@ -1,0 +1,7 @@
+{{- $note := .Get 0 | default "" -}}
+{{- if gt (len (findRE "(?s)." $note 61)) 60 -}}
+  {{- errorf "猫的批注不能超过 60 个字：%s" .Page.File.Path -}}
+{{- end -}}
+{{- /* html/template treats the "on" in data-oneko-say as an event handler. Quote the escaped text as an HTML attribute. */ -}}
+{{- $say := printf `data-oneko-say="%s"` (htmlEscape $note) | safeHTMLAttr -}}
+<span class="x-catsay" {{ $say }} title="猫的批注：{{ $note }}">{{ .Page.RenderString (dict "display" "inline") .Inner }}</span>
