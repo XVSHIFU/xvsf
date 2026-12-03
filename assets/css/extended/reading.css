@@ -313,25 +313,25 @@ html {
 }
 
 /* === 14. 主题切换圆形扩散动画（View Transition） === */
-::view-transition-old(root),
-::view-transition-new(root) {
+html:is(.is-theme-transition, .is-inspect-transition)::view-transition-old(root),
+html:is(.is-theme-transition, .is-inspect-transition)::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
+html:is(.is-theme-transition, .is-inspect-transition)::view-transition-old(root) {
     z-index: 1;
 }
 
-::view-transition-new(root) {
+html:is(.is-theme-transition, .is-inspect-transition)::view-transition-new(root) {
     z-index: 2147483646;
 }
 
-[data-theme="dark"]::view-transition-old(root) {
+html:is(.is-theme-transition, .is-inspect-transition)[data-theme="dark"]::view-transition-old(root) {
     z-index: 2147483646;
 }
 
-[data-theme="dark"]::view-transition-new(root) {
+html:is(.is-theme-transition, .is-inspect-transition)[data-theme="dark"]::view-transition-new(root) {
     z-index: 1;
 }
 

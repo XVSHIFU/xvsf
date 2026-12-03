@@ -35,6 +35,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // The static page exposes every line. Enable the controls and initial folds together.
+    document.querySelectorAll('.code-block-container').forEach(function(container) {
+        var expanded = container.dataset.expanded === 'true';
+        updateDisclosureState(container, expanded);
+        container.querySelector('.code-content').hidden = !expanded;
+        container.querySelector('.code-actions').hidden = false;
+    });
+
     function setExpanded(container, expanded) {
         var content = container.querySelector('.code-content');
         if (!content) return;
@@ -126,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.setAttribute('title', originalTitle);
                 button.style.color = '';
                 copyTimers.delete(button);
-            }, 1400));
+            }, 1500));
         } catch (error) {
             console.error('Failed to copy!', error);
         }

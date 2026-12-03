@@ -1,6 +1,8 @@
 ﻿{{- define "main" }}
 
-<article class="post-single">
+{{- $vt := printf "p-%s" (substr (md5 .RelPermalink) 0 10) -}}
+<div class="x-reading-shell">
+<article class="post-single x-article" style="view-transition-name: var(--x-page-vt, {{ $vt }}-card)">
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     {{- $sourcePath := "" -}}
@@ -10,7 +12,7 @@
     {{- $codeBlockCount := len (findRE `<pre(?:\s|>)` .Content) -}}
     <div class="post-inspect-record">
     <div class="inspect-human">
-    <h1 class="post-title entry-hint-parent">
+    <h1 class="post-title entry-hint-parent" style="view-transition-name: var(--x-page-vt, {{ $vt }}-title)">
       {{ .Title }}
       {{- if .Draft }}
       <span class="entry-hint" title="Draft">
@@ -73,9 +75,6 @@
       {{- else }}{{ partial "reading/content.html" . }}{{ end }}
     </div>
 
-    {{- if (.Param "ShowToc") }}
-    {{- partial "toc.html" . }}
-    {{- end }}
   </div>
   {{- end }}
 
@@ -100,6 +99,8 @@
   {{- partial "comments.html" . }}
   {{- end }}
 </article>
+{{- if and .Content (.Param "ShowToc") }}{{ partial "toc.html" . }}{{ end }}
+</div>
 {{ if eq .Section "posts" }}
 {{ $links := resources.Get "js/reading-links.js" | minify | fingerprint }}
 <script defer src="{{ $links.RelPermalink }}" data-reading-manifest="{{ (partialCached "terminal/build.html" . site.Language.Lang).manifest }}"></script>

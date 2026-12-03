@@ -1,12 +1,29 @@
-﻿<!-- Google Fonts: Inter (英文/UI) + Noto Sans SC (中文) -->
+{{- if .IsHome }}
+<script>
+(function () {
+    function enterHome() {
+        try {
+            if (!sessionStorage.getItem('x-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.dataset.entrance = 'on';
+                sessionStorage.setItem('x-entered', '1');
+            }
+        } catch (_) {}
+    }
+    if (document.prerendering) document.addEventListener('prerenderingchange', enterHome, { once: true });
+    else enterHome();
+    addEventListener('pagehide', () => delete document.documentElement.dataset.entrance);
+})();
+</script>
+{{- end }}
+<!-- Google Fonts: 正文、手写标题和等宽数字 -->
 <!-- 字体继续保留，但不阻塞页面解析。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" crossorigin="anonymous"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&family=JetBrains+Mono:wght@400;600&display=swap"
     onload="this.onload=null;this.rel='stylesheet'">
 <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&family=JetBrains+Mono:wght@400;600&display=swap">
 </noscript>
 
 <!-- KaTeX 数学公式：仅在 front matter 设置 math: true 时加载 -->
@@ -18,3 +35,16 @@
 {{ $css := resources.Get "css/explore.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}
+
+<script type="speculationrules">
+{
+  "prerender": [{
+    "where": { "and": [
+      { "href_matches": "/xvsf/*" },
+      { "not": { "href_matches": ["/xvsf/admin/*", "/xvsf/random/*", "/xvsf/index.xml", "/xvsf/*.xml", "/xvsf/search/*"] } },
+      { "not": { "selector_matches": "[target=_blank], [download], [rel~=nofollow]" } }
+    ] },
+    "eagerness": "moderate"
+  }]
+}
+</script>

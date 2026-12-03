@@ -20,6 +20,8 @@
         <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
     </span>
 
+    <button type="button" class="x-cat-toggle" data-oneko-toggle aria-pressed="true" hidden>隐藏小猫</button>
+
     <!-- 不蒜子访问统计 -->
     <div class="busuanzi-stats">
         <span id="busuanzi_container_site_pv">
@@ -31,7 +33,7 @@
         </span>
     </div>
     <!-- 建站天数计时器 -->
-    <div style="font-size:0.75rem;color:var(--secondary);opacity:.7;margin-top:4px">
+    <div class="site-uptime" style="font-size:0.75rem;color:var(--secondary);opacity:.7;margin-top:4px">
         本站已运行 <span id="site-uptime"></span>
     </div>
 </footer>
@@ -74,7 +76,8 @@
         }
     }
 
-    if (document.readyState === 'complete') scheduleStats();
+    if (document.prerendering) document.addEventListener('prerenderingchange', scheduleStats, { once: true });
+    else if (document.readyState === 'complete') scheduleStats();
     else window.addEventListener('load', scheduleStats, { once: true });
 })();
 </script>

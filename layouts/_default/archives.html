@@ -23,7 +23,7 @@
       <article class="timeline-item">
         <div class="timeline-dot"></div>
         <div class="timeline-content">
-          <a href="{{ .Permalink }}" class="timeline-title">{{ .Title }}</a>
+          <a href="{{ .Permalink }}" class="timeline-title" style="view-transition-name: var(--x-page-vt, {{ printf "p-%s" (substr (md5 .RelPermalink) 0 10) }}-title)">{{ .Title }}</a>
           <time class="timeline-date">{{ .Date.Format "01-02" }}</time>
         </div>
       </article>

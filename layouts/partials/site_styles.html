@@ -1,3 +1,4 @@
+{{- $bundle := cond .IsHome "assets/css/home-" "assets/css/" -}}
 {{- $includes := slice }}
 {{- $includes = $includes | append (" " | resources.FromString "assets/css/includes-blank.css")}}
 
@@ -14,23 +15,26 @@
 {{- $license_css := (resources.Get "css/core/license.css") }}
 {{- $common := (resources.Match "css/common/*.css") | resources.Concat "assets/css/common.css" }}
 
-{{- /* markup.highlight.noClasses should be set to `false` */}}
-{{- $chroma_styles := (resources.Get "css/includes/chroma-styles.css") }}
-{{- $chroma_mod := (resources.Get "css/includes/chroma-mod.css") }}
-
-{{- /* order is important */}}
-{{- $core := (slice $theme_vars $reset $common $chroma_styles $chroma_mod $includes_all $media) | resources.Concat "assets/css/core.css" | resources.Minify }}
+{{- $parts := slice $theme_vars $reset $common -}}
+{{- if not .IsHome -}}
+  {{- $parts = $parts | append (resources.Get "css/includes/chroma-styles.css") (resources.Get "css/includes/chroma-mod.css") -}}
+{{- end -}}
+{{- $core := $parts | append $includes_all $media | resources.Concat (print $bundle "core.css") | resources.Minify -}}
+{{- /* These components only appear on inner pages. Shared and new styles keep their normal order. */ -}}
+{{- $inner := slice "about.css" "archive-nav.css" "article-toc.css" "blank.css" "card-links.css" "content-discovery.css" "home-dashboard.css" "mermaid.css" "note-content.css" "search-page.css" "zzzzzz-list-inspect.css" "zzzzzz-single-inspect.css" "zzzzzzz-taxonomy-explorer.css" -}}
+{{- $home := .IsHome -}}
 {{- $extensions := slice -}}
 {{- range resources.Match "css/extended/*.css" -}}
-  {{- if or (ne site.Params.terminal.enabled false) (ne (path.Base (replace .Name "\\" "/")) "terminal-entry.css") -}}
+  {{- $name := path.Base (replace .Name "\\" "/") -}}
+  {{- if and (not (and $home (in $inner $name))) (or (ne site.Params.terminal.enabled false) (ne $name "terminal-entry.css")) -}}
     {{- $extensions = $extensions | append . -}}
   {{- end -}}
 {{- end -}}
-{{- $extended := $extensions | resources.Concat "assets/css/extended.css" | resources.Minify }}
+{{- $extended := $extensions | resources.Concat (print $bundle "extended.css") | resources.Minify }}
 
 {{- /* bundle all required css */}}
 {{- /* Add extended css after theme style */ -}}
-{{- $stylesheet := (slice $license_css $core $extended) | resources.Concat "assets/css/stylesheet.css"  }}
+{{- $stylesheet := (slice $license_css $core $extended) | resources.Concat (print $bundle "stylesheet.css")  }}
 
 
 {{- return $stylesheet -}}

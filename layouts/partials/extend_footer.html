@@ -1,4 +1,9 @@
-﻿<!-- ========================================== -->
+{{- partialCached "oneko-script.html" . .IsHome -}}
+{{- if .IsHome }}
+{{- $spotlight := resources.Get "js/tile-spotlight.js" | minify | fingerprint }}
+<script defer src="{{ $spotlight.RelPermalink }}" integrity="{{ $spotlight.Data.Integrity }}"></script>
+{{- end }}
+<!-- ========================================== -->
 <!-- 1. 代码块折叠与复制功能 -->
 {{- if .IsPage }}
 {{- $reading := resources.Get "js/reading-enhancements.js" | minify | fingerprint -}}
@@ -101,6 +106,11 @@
         }
 
         transitionRunning = true;
+        html.classList.add('is-theme-transition');
+        function finishThemeTransition() {
+            html.classList.remove('is-theme-transition');
+            transitionRunning = false;
+        }
         var transition;
         try {
             transition = document.startViewTransition(function() {
@@ -108,7 +118,7 @@
                 localStorage.setItem('pref-theme', newTheme);
             });
         } catch (_) {
-            transitionRunning = false;
+            finishThemeTransition();
             html.dataset.theme = newTheme;
             localStorage.setItem('pref-theme', newTheme);
             return;
@@ -141,11 +151,7 @@
             });
         }).catch(function() {});
 
-        transition.finished.then(function() {
-            transitionRunning = false;
-        }, function() {
-            transitionRunning = false;
-        });
+        transition.finished.then(finishThemeTransition, finishThemeTransition);
     });
 })();
 </script>

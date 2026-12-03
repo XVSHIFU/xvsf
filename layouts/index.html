@@ -36,21 +36,30 @@
   {{- end -}}
 {{- end -}}
 
-<div class="home-journal">
-  <aside class="home-identity" aria-labelledby="home-title">
-    <a class="home-identity__portrait inspect-human" href="{{ "about/" | relURL }}" aria-label="关于 xvsf">
-      <img src="{{ site.Params.authorProfile.avatar | relURL }}" width="112" height="112" alt="{{ site.Params.authorProfile.avatarAlt }}">
-    </a>
-    <h1 class="inspect-human" id="home-title">{{ site.Params.homeInfoParams.Title }}</h1>
-    <p class="home-identity__story inspect-human">{{ site.Params.homeInfoParams.Content | plainify }}</p>
-    <span class="home-identity__rule inspect-human" aria-hidden="true"></span>
-    <p class="home-identity__focus inspect-human">安全研究、代码审计与网络实验记录。</p>
-    <nav class="home-identity__links inspect-human" aria-label="站外链接">
-      <a href="https://github.com/XVSHIFU" rel="me noopener" target="_blank">GitHub</a>
-      <span aria-hidden="true">·</span>
-      <a href="{{ "index.xml" | relURL }}">RSS</a>
-    </nav>
-    <div class="home-identity__machine inspect-machine" aria-hidden="true">
+{{- $recentIndex := add 2 (int (math.Max 1 (len $spotlights))) -}}
+{{- $linkIndex := add $recentIndex (cond (ne site.Params.terminal.enabled false) 4 3) -}}
+{{- $terminal := ne site.Params.terminal.enabled false -}}
+{{- $used := slice -}}
+{{- $featuredVT := "" -}}
+{{- if and $featured $featuredIsSeries $series.chapters }}
+  {{- $first := (index $series.chapters 0).page.RelPermalink -}}
+  {{- $featuredVT = printf "p-%s" (substr (md5 $first) 0 10) -}}
+  {{- $used = $used | append $featuredVT -}}
+{{- end -}}
+<div class="x-bento{{ if not $terminal }} x-bento--no-terminal{{ end }}">
+  <section class="x-tile x-tile--me" data-oneko-perch style="--i: 0" aria-label="关于 xvsf" data-inspect-panels>
+    <div class="x-profile inspect-human">
+      <a class="x-portrait" href="{{ "about/" | relURL }}" aria-label="关于 xvsf">
+        <img src="{{ site.Params.authorProfile.avatar | relURL }}" width="112" height="112" alt="{{ site.Params.authorProfile.avatarAlt }}">
+      </a>
+      <div class="x-profile-copy">
+        <h1>{{ site.Params.homeInfoParams.Title }}</h1>
+        <p>{{ site.Params.homeInfoParams.Content | plainify }}</p>
+        <p>安全研究、代码审计与网络实验记录。</p>
+        <nav aria-label="作者链接"><a href="https://github.com/XVSHIFU" rel="me noopener" target="_blank">GitHub</a> · <a href="{{ "index.xml" | relURL }}">RSS</a></nav>
+      </div>
+    </div>
+    <div class="x-machine inspect-machine" aria-hidden="true" inert>
       <pre class="home-machine-cat"> /\_/\\
 ( o.o )
  &gt; ^ &lt;</pre>
@@ -63,47 +72,42 @@
       </dl>
       <p class="home-machine-status"><span aria-hidden="true"></span> read-only · local</p>
     </div>
-  </aside>
+  </section>
 
-  <div class="home-reading">
+  <section class="x-tile x-tile--featured" data-oneko-perch style="--i: 1{{ with $featuredVT }}; view-transition-name: var(--x-page-vt, {{ . }}-card){{ end }}" aria-label="{{ $home.featured.eyebrow }}" data-inspect-panels>
     {{- with $featured }}
     {{- $featuredPath := "posts/index.md" -}}
     {{- with .File }}{{- $featuredPath = replace .Path "\\" "/" -}}{{- end -}}
     {{- $featuredHash := substr (crypto.SHA256 .RawContent) 0 10 -}}
     {{- $featuredHeadings := len (partial "terminal/headings.html" .Fragments.Headings) -}}
-    <section class="home-featured home-inspect-record" aria-labelledby="featured-title">
-      <div class="home-featured__copy inspect-human">
-        <p class="home-kicker"><span>{{ $home.featured.eyebrow }}</span><b aria-hidden="true">/</b>{{ $home.featured.topic }}</p>
-        <h2 id="featured-title"><a href="{{ .RelPermalink }}">{{ if $featuredIsSeries }}{{ $series.title | default .Title }}{{ else }}{{ .Title }}{{ end }}</a></h2>
-        <p class="home-featured__description">{{ if $featuredIsSeries }}{{ $series.description | default .Description }}{{ else }}{{ .Description | default (.Summary | plainify | htmlUnescape | truncate 150) }}{{ end }}</p>
-        {{- if $featuredIsSeries }}
-        <ol class="home-featured__route" aria-label="系列章节">
-          {{- $chapterCount := len $series.chapters -}}
-          {{- range $index, $chapter := $series.chapters -}}
-            <li{{ if or (eq $index 0) (eq (add $index 1) $chapterCount) }} class="is-edge"{{ end }}>
-              {{- $chapterPath := "" -}}
-              {{- with $chapter.page.File }}{{- $chapterPath = replace .Path "\\" "/" -}}{{- end -}}
-              <a href="{{ $chapter.page.RelPermalink }}"
-                 aria-label="第 {{ $chapter.number }} 篇：{{ $chapter.label }}"
-                 data-series-chapter
-                 data-number="{{ printf "%02d" $chapter.number }}"
-                 data-title="{{ $chapter.page.Title }}"
-                 data-date="{{ $chapter.page.Date.Format "2006.01.02" }}"
-                 data-path="/{{ $chapterPath }}">{{ printf "%02d" $chapter.number }}</a>
-            </li>
-          {{- end -}}
-        </ol>
-        {{- with index $series.chapters 0 }}
-        <div class="home-series-inspector" id="home-series-inspector" data-series-inspector aria-live="polite">
-          <span class="home-series-inspector__number" data-series-number>{{ printf "%02d" .number }}</span>
-          <span class="home-series-inspector__title" data-series-title>{{ .page.Title }}</span>
-          <time class="home-series-inspector__date" data-series-date datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "2006.01.02" }}</time>
-          <code class="home-series-inspector__path" data-series-path>{{- with .page.File -}}/{{ replace .Path "\\" "/" }}{{- end -}}</code>
-        </div>
-        {{- end -}}
+    <div class="x-feature-copy inspect-human">
+      <p class="x-label">{{ $home.featured.eyebrow }} · {{ $home.featured.topic }}{{ if $featuredIsSeries }} · {{ len $series.chapters }} 章{{ end }}</p>
+      <h2 class="x-feature-title"{{ with $featuredVT }} style="view-transition-name: var(--x-page-vt, {{ . }}-title)"{{ end }}><a href="{{ .RelPermalink }}">{{ if $featuredIsSeries }}{{ $series.title | default .Title }}{{ else }}{{ .Title }}{{ end }}</a></h2>
+      <p class="x-feature-description">{{ if $featuredIsSeries }}{{ $series.description | default .Description }}{{ else }}{{ .Description | default (.Summary | plainify | htmlUnescape | truncate 150) }}{{ end }}</p>
+      {{- if and $featuredIsSeries $series.chapters }}
+      <ol class="x-chapters" aria-label="系列章节">
+        {{- $stage := "" -}}
+        {{- range $index, $chapter := $series.chapters }}
+        <li>
+          {{- if ne $chapter.stage $stage }}<span class="x-stage">{{ $chapter.stage }}</span>{{ $stage = $chapter.stage }}{{ end }}
+          <a href="{{ $chapter.page.RelPermalink }}" data-series-chapter data-number="{{ printf "%02d" $chapter.number }}"
+             data-title="{{ $chapter.page.Title }}" data-date="{{ $chapter.page.Date.Format "2006.01.02" }}"
+             aria-label="{{ $chapter.stage }}，第 {{ $chapter.number }} 章，{{ $chapter.page.Title }}">
+            <b>{{ printf "%02d" $chapter.number }}</b><span>{{ $chapter.label }}</span>
+          </a>
+        </li>
         {{- end }}
+      </ol>
+      {{- with index $series.chapters 0 }}
+      <div class="x-chapter-preview" data-series-inspector aria-live="polite" aria-atomic="true">
+        <span data-series-title>{{ .page.Title }}</span>
+        <time data-series-date datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "2006.01.02" }}</time>
       </div>
-      <div class="home-featured__machine inspect-machine" aria-hidden="true">
+      <a class="x-start" href="{{ .page.RelPermalink }}">从第 {{ printf "%02d" .number }} 章开始 <span class="x-arrow" aria-hidden="true">→</span></a>
+      {{- end }}
+      {{- else if $featuredIsSeries }}<p>暂无已发布章节。</p>{{ end }}
+    </div>
+      <div class="x-machine inspect-machine" aria-hidden="true" inert>
         <p class="home-machine-command"><span>$</span> inspect /{{ $featuredPath }}</p>
         <h2>cat series.json | jq '.chapters'</h2>
         <p class="home-machine-summary">title="{{ if $featuredIsSeries }}{{ $series.title | default .Title }}{{ else }}{{ .Title }}{{ end }}"</p>
@@ -121,103 +125,87 @@
           {{- end -}}
         </ol>
       </div>
-    </section>
-    {{- end }}
+    {{- else }}<p>暂无推荐阅读。</p>{{ end }}
+  </section>
 
-    <nav class="home-topics" aria-label="阅读入口">
-      <a class="home-topics__primary" href="{{ "posts/" | relURL }}">全部文章</a>
-      {{- range $home.topics }}
-      <a href="{{ printf "categories/%s/" (.term | urlize) | relURL }}">{{ .name }}</a>
-      {{- end }}
-    </nav>
+  {{- range $i, $spot := $spotlights }}
+  <article class="x-tile x-tile--series" data-oneko-perch style="--i: {{ add 2 $i }}">
+    <span class="x-source">data/home.yaml → spotlights[{{ $i }}]</span>
+    <div class="x-tile-top"><span class="x-chip">{{ .config.term }}</span><span class="x-updated">更新于 <time datetime="{{ .latest.Date.Format "2006-01-02" }}">{{ .latest.Date.Format "2006.01.02" }}</time></span></div>
+    <p class="x-count"><b>{{ len .pages }}</b> 篇</p>
+    <h2><a class="x-stretched" href="{{ printf "categories/%s/" (.config.term | urlize) | relURL }}">{{ .config.title }}<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></a></h2>
+    <p class="x-summary">{{ .config.description }}</p>
+    <ul class="x-series-latest" aria-label="专题最近三篇">{{ range first 3 (sort .pages "Date" "desc") }}<li>{{ .Title }}</li>{{ end }}</ul>
+  </article>
+  {{- else }}<section class="x-tile x-tile--series" data-oneko-perch style="--i: 2"><h2>专题阅读</h2><p>暂无已发布专题。</p></section>{{ end }}
 
-    <section class="home-spotlights" aria-labelledby="home-spotlights-title">
-      <header class="home-section-heading">
-        <h2 id="home-spotlights-title">专题阅读</h2>
-        <p>连续章节，合并浏览。</p>
-      </header>
-      <div class="home-spotlight-grid">
-        {{- range $spotlightIndex, $spotlight := $spotlights }}
-        {{- $config := .config -}}
-        {{- $pages := .pages -}}
-        {{- $latest := .latest -}}
-        {{- $recentSpotlightPages := first 3 (sort $pages "Date" "desc") -}}
-        {{- $termURL := printf "categories/%s/" ($config.term | urlize) | relURL -}}
-        {{- $spotlightWords := 0 -}}
-        {{- $spotlightMinutes := 0 -}}
-        {{- range $pages -}}{{- $spotlightWords = add $spotlightWords .WordCount -}}{{- $spotlightMinutes = add $spotlightMinutes .ReadingTime -}}{{- end -}}
-        {{- $latestPath := "" -}}
-        {{- with $latest.File }}{{- $latestPath = replace .Path "\\" "/" -}}{{- end -}}
-        <article class="home-spotlight-item home-inspect-record">
-          <div class="home-spotlight-item__human inspect-human">
-            <span class="home-spotlight-item__index" aria-hidden="true">{{ printf "%02d" (add $spotlightIndex 1) }}</span>
-            <div class="home-spotlight-item__intro">
-              <h3>{{ $config.title }}</h3>
-              <p class="home-spotlight-item__description">{{ $config.description }}</p>
-            </div>
-            <dl class="home-spotlight-item__meta">
-              <div><dt>篇目</dt><dd>{{ len $pages }} 篇</dd></div>
-              <div><dt>最近更新</dt><dd><time datetime="{{ $latest.Date.Format "2006-01-02" }}">{{ $latest.Date.Format "2006.01.02" }}</time></dd></div>
-            </dl>
-            <ol class="home-spotlight-item__chapters" aria-label="{{ $config.title }}最近章节">
-              {{- range $page := $recentSpotlightPages }}
-              <li><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></li>
-              {{- end }}
-            </ol>
-            <a class="home-spotlight-item__entry" href="{{ $termURL }}" aria-label="进入{{ $config.term }}分类">
-              进入{{ $config.term }} <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="home-spotlight-item__machine inspect-machine" aria-hidden="true">
-            <p class="home-machine-command"><span>$</span> find /posts -series "{{ $config.title }}"</p>
-            <h3>/{{ path.Dir $latestPath }}/</h3>
-            <dl class="home-machine-fields">
-              <div><dt>files</dt><dd>{{ len $pages }}</dd></div>
-              <div><dt>words</dt><dd>{{ $spotlightWords }}</dd></div>
-              <div><dt>read_time</dt><dd>{{ $spotlightMinutes }} min</dd></div>
-              <div><dt>updated_at</dt><dd>{{ $latest.Lastmod.Format "2006-01-02" }}</dd></div>
-            </dl>
-            <p class="home-machine-tail">tail → /{{ $latestPath }}</p>
-          </div>
-        </article>
+  <section class="x-tile x-tile--recent" data-oneko-perch style="--i: {{ $recentIndex }}">
+    <span class="x-source">site.RegularPages → posts</span>
+    <div class="x-tile-top x-recent-header">
+      <h2>最近更新</h2>
+      <div class="x-recent-links">
+        {{- with $home.topics }}
+        <nav class="x-topic-links" aria-label="阅读入口">{{ range . }}<a href="{{ printf "categories/%s/" (.term | urlize) | relURL }}">{{ .name }}</a>{{ end }}</nav>
         {{- end }}
+        <a class="x-more" href="{{ "posts/" | relURL }}">全部文章 <span class="x-arrow" aria-hidden="true">→</span></a>
       </div>
-    </section>
+    </div>
+    <ol class="x-recent-list">
+      {{- range $recent }}
+      {{- $vt := printf "p-%s" (substr (md5 .RelPermalink) 0 10) -}}
+      {{- $unique := not (in $used $vt) -}}
+      {{- $used = $used | append $vt -}}
+      <li><a class="x-recent-row"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-card)"{{ end }} href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span class="x-row-title"{{ if $unique }} style="view-transition-name: var(--x-page-vt, {{ $vt }}-title)"{{ end }}>{{ .Title }}</span>{{ with first 1 (.GetTerms "categories") }}<span class="x-chip">{{ (index . 0).LinkTitle }}</span>{{ end }}</a></li>
+      {{- else }}<li>暂无更新。</li>{{ end }}
+    </ol>
+  </section>
 
-    <section class="home-latest" aria-labelledby="home-latest-title">
-      <header class="home-section-heading home-section-heading--latest">
-        <h2 id="home-latest-title">最近更新</h2>
-        <p>最新的文章、实验记录与研究笔记。</p>
-      </header>
-      <div class="home-feed">
-        {{- range $recent }}
-        {{- $recentPath := "" -}}
-        {{- with .File }}{{- $recentPath = replace .Path "\\" "/" -}}{{- end -}}
-        {{- $recentHash := substr (crypto.SHA256 .RawContent) 0 10 -}}
-        {{- $recentHeadings := len (partial "terminal/headings.html" .Fragments.Headings) -}}
-        <article class="home-feed-item home-inspect-record">
-          <time class="home-feed-item__date inspect-human" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-          <div class="home-feed-item__body inspect-human">
-            {{- range first 1 (.GetTerms "categories") }}<a class="home-feed-item__category" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
-            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-            <p>{{ .Description | default (.Summary | plainify | htmlUnescape | truncate 116) }}</p>
-          </div>
-          <div class="home-feed-item__machine inspect-machine" aria-hidden="true">
-            <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006.01.02" }}</time>
-            <div>
-              <p class="home-machine-command"><span>$</span> read --toc /{{ $recentPath }}</p>
-              <h2>/{{ $recentPath }}</h2>
-              <p>{{ .WordCount }} words · {{ .ReadingTime }} min · {{ $recentHeadings }} headings · sha256:{{ $recentHash }}</p>
-            </div>
-          </div>
-        </article>
-        {{- end }}
-      </div>
-    </section>
+  <section class="x-tile x-tile--cats" data-oneko-perch style="--i: {{ add $recentIndex 1 }}">
+    <span class="x-source">taxonomies.categories</span>
+    <h2>分类</h2>
+    {{- with first 7 site.Taxonomies.categories.ByCount }}
+    {{- $maxCount := (index . 0).Count }}
+    <ul class="x-cat-list">{{ range . }}
+      <li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.LinkTitle }}</span><b>{{ .Count }}</b><span class="x-bar" aria-hidden="true" style="--share: {{ div (mul 100.0 .Count) $maxCount }}%"></span></a></li>
+    {{ end }}</ul>
+    {{- else }}<p>暂无分类。</p>{{ end }}
+    <a class="x-more" href="{{ "categories/" | relURL }}">全部分类 <span class="x-arrow" aria-hidden="true">→</span></a>
+  </section>
 
-    <a class="home-all-posts" href="{{ "posts/" | relURL }}">查看全部文章 <span aria-hidden="true">→</span></a>
+  <div class="x-tile x-tile--mini x-tile--random" data-oneko-perch style="--i: {{ add $recentIndex 2 }}">
+    <span class="x-source">randomIndex</span>
+    <span class="x-mini-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(-9 12 12)"/><g fill="currentColor" stroke="none"><circle cx="8" cy="9" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="16" cy="15" r="1.5"/></g></svg></span>
+    <div><h2><a class="x-stretched" href="{{ "random/" | relURL }}">手气不错<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></a></h2><p>随机读一篇</p></div>
   </div>
+  {{- if $terminal }}
+  <div class="x-tile x-tile--mini x-tile--terminal" data-oneko-perch style="--i: {{ add $recentIndex 3 }}">
+    <span class="x-source">params.terminal</span><span class="x-mini-icon" aria-hidden="true">^_</span>
+    <div><h2><button class="x-stretched" type="button" data-open-terminal>打开终端<span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></button></h2><p>用命令逛站</p></div>
+  </div>
+  <noscript><style>.x-bento .x-tile--terminal{display:none}.x-bento .x-tile--random{grid-column:span 2}</style></noscript>
+  {{- end }}
+
+  <section class="x-tile x-tile--link" data-oneko-perch style="--i: {{ $linkIndex }}">
+    <span class="x-source">data/projects.yaml</span>
+    <h2><a class="x-stretched" href="{{ "projects/" | relURL }}">项目 <span class="x-arrow" aria-hidden="true">→</span><span class="x-hit-area" data-oneko-perch aria-hidden="true"></span></a></h2>
+    <p>GitHub 置顶仓库与贡献日历</p>
+  </section>
+  <section class="x-tile x-tile--link" data-oneko-perch style="--i: {{ add $linkIndex 1 }}">
+    <span class="x-source">data/friends/*.yaml</span>
+    <h2><a href="{{ "links/" | relURL }}">友链 <span class="x-arrow" aria-hidden="true">→</span></a></h2>
+    {{- $friends := where (where (partialCached "friends/data.html" .) "status" "active") "enabled" true -}}
+    {{- with first 6 (where $friends "avatar" "!=" nil) }}
+    <div class="x-friends">{{ range . }}
+      {{- $avatar := strings.TrimPrefix "/" .avatar -}}
+      <img src="{{ $avatar | relURL }}" alt="{{ .name }}" title="{{ .name }}" width="32" height="32" loading="lazy" decoding="async"
+        {{- with resources.Get $avatar }}{{ if in (slice "jpeg" "png" "webp") .MediaType.SubType }}
+          srcset="{{ (.Fill "32x32 Center webp q82").RelPermalink }} 1x, {{ (.Fill "64x64 Center webp q82").RelPermalink }} 2x"
+        {{- end }}{{ end }}>
+    {{ end }}</div>
+    {{- else }}<p>去看看朋友们的小站</p>{{ end }}
+  </section>
 </div>
-{{- $seriesInstrument := resources.Get "js/home-series-instrument.js" | minify | fingerprint -}}
-<script defer src="{{ $seriesInstrument.RelPermalink }}" integrity="{{ $seriesInstrument.Data.Integrity }}"></script>
+
+{{- $instrument := resources.Get "js/home-series-instrument.js" | minify | fingerprint }}
+<script defer src="{{ $instrument.RelPermalink }}" integrity="{{ $instrument.Data.Integrity }}"></script>
 {{ end }}

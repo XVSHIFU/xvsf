@@ -1,0 +1,141 @@
+html:not([data-inspect="true"]) body[class] {
+  color: var(--x-text);
+  background: var(--x-bg) var(--x-paper) repeat;
+}
+
+body { font-family: var(--x-font-body); text-autospace: normal; }
+:is(h1, h2, h3, h4) { text-wrap: balance; }
+p { text-wrap: pretty; }
+time, .taxonomy-selector-count { font-family: var(--x-font-mono); font-variant-numeric: tabular-nums; }
+body .header .compact-nav .logo a,
+body .main :is(.post-title, .journal-page-header h1) {
+  font-family: var(--x-font-display);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+html[data-theme] body .header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--x-bg) 72%, transparent);
+  border-bottom: 1px solid var(--x-line);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme] body .header { background: var(--x-bg); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme] body .header { background: var(--x-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.lightbox-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+body .main :is(.about-hero, .search-panel, .not-found-page, .contribution-panel, .friend-detail, .about-focus-grid article, .about-link-grid a, .about-stats div),
+body .main .search-result-card > a {
+  background: var(--x-surface);
+  color: var(--x-text);
+  border-radius: var(--x-radius-tile);
+  border-color: var(--x-line);
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+
+body .main :is(.search-input-shell, .about-wechat-panel, .repo-card) {
+  border-radius: var(--x-radius-inner);
+  border-color: var(--x-line);
+}
+body .main :is(.not-found-number, .not-found-illustration) { color: var(--x-accent); }
+.not-found-number { background: none; -webkit-text-fill-color: currentColor; }
+.not-found-btn:not(.not-found-btn-secondary) { color: var(--x-on-accent); }
+
+.x-tile {
+  min-width: 0;
+  padding: var(--x-pad);
+  background: var(--x-surface);
+  border-radius: var(--x-radius-tile);
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .x-tile { transition: box-shadow var(--x-dur-2) var(--x-ease), transform var(--x-dur-2) var(--x-ease); }
+  .x-tile:hover { box-shadow: var(--x-highlight), var(--x-shadow-2); transform: translateY(-2px); }
+}
+
+html body :focus-visible { outline: 2px solid var(--x-focus); outline-offset: 3px; }
+
+.main:has(> .x-reading-shell) {
+  max-width: calc(var(--main-width) + 80px + 2 * var(--gap));
+}
+.x-article, .journal-post-list, .main .taxonomy-explorer {
+  min-width: 0;
+  padding: 40px;
+  background: var(--x-surface);
+  border-radius: 24px;
+  box-shadow: var(--x-highlight), var(--x-shadow-1);
+}
+.x-article .post-title { font-size: clamp(28px, 4vw, 44px); line-height: 1.28; }
+.x-article .post-content :is(h2,h3,h4) { font-family: var(--x-font-body); }
+.x-article .code-block-container { border-radius: var(--x-radius-inner); box-shadow: var(--x-shadow-1); }
+.x-reading-shell .article-toc-panel { background: var(--x-surface); border-radius: 20px; box-shadow: var(--x-highlight), var(--x-shadow-1); }
+
+.x-article .series-reading {
+  display: grid; gap: 10px; padding: 16px 20px; border: 0; border-radius: var(--x-radius-inner);
+  background: var(--x-accent); color: var(--x-on-accent);
+}
+.series-reading :is(summary, .series-adjacent, .series-adjacent a, .series-overview, li a, li span) { color: inherit; }
+.series-reading summary { justify-content: start; flex-wrap: wrap; gap: 4px 8px; }
+.series-reading summary > span:last-child::before { content: "· "; }
+.series-reading summary > span:last-child { font-variant-numeric: tabular-nums; }
+.series-reading .series-adjacent { margin: 0; }
+.series-reading li a[aria-current="page"] { background: var(--x-on-accent); color: var(--x-accent); }
+.series-reading a:hover { color: inherit; text-decoration: underline; }
+.series-reading :focus-visible { outline-color: var(--x-on-accent); }
+.x-series-progress { display: flex; gap: 4px; }
+.x-series-progress span { flex: 1; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--x-on-accent) 30%, transparent); }
+.x-series-progress .is-read { background: var(--x-on-accent); }
+
+.main .journal-post-list { margin-top: 22px; padding-block: 8px; }
+.main .journal-post-row { padding-inline: 10px; border-color: var(--x-line); }
+.journal-post-row:last-child { border-bottom: 0; }
+.main :is(.journal-post-row, .taxonomy-post-list li):hover { background: var(--x-surface-2); }
+.main .taxonomy-explorer { border-radius: var(--x-radius-tile); }
+.taxonomy-explorer :is(.taxonomy-selector, .taxonomy-latest) { border-radius: var(--x-radius-inner); }
+
+/* Archive content keeps its original type; the site header stays the same on every page. */
+body.layout-archives { --x-paper: none; }
+body.layout-archives .main {
+  --font-body: 'Noto Sans SC', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
+  text-autospace: no-autospace;
+}
+body.layout-archives .timeline-date { font-family: inherit; }
+body.layout-archives :is(.archive-year-nav strong, .timeline-year-title) { color: var(--x-accent); }
+body.layout-archives .timeline-dot { background: color-mix(in srgb, var(--x-accent) 48%, var(--x-bg)); }
+
+@media (max-width: 720px) {
+  .x-article, .journal-post-list, .main .taxonomy-explorer { padding: 20px; }
+  .main .journal-post-row { padding-inline: 0; }
+  .x-article .series-reading { padding: 14px; }
+}
+
+.footer .x-cat-toggle {
+  margin-inline-start: 6px;
+  font: inherit;
+  color: var(--x-text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+[data-oneko-cat] { view-transition-name: var(--x-page-vt, site-cat); }
+html::view-transition-old(site-cat) { animation: none; opacity: 0; }
+html::view-transition-new(site-cat) { animation: none; mix-blend-mode: normal; }
+/* The library reads these properties from the speech bubble and its SVG tail. */
+[data-oneko-cat] + [aria-hidden="true"] {
+  --foreground: var(--x-text);
+  --background: var(--x-surface);
+  --border: var(--x-line);
+  --font-geist-pixel-square: var(--x-font-mono);
+}
+.footer .busuanzi-stats:has(#busuanzi_value_site_pv:empty, #busuanzi_value_site_uv:empty),
+.footer .site-uptime:has(#site-uptime:empty) { display: none; }

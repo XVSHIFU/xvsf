@@ -1,0 +1,33 @@
+{{- /* Leave the package's optional skin sheets available as a separate lazy import. */ -}}
+{{- range resources.Match "assets/js/skin-sheets-*.js" -}}
+  {{- $published := .RelPermalink -}}
+{{- end -}}
+{{- $cat := resources.Get "js/oneko-init.js" | js.Build (dict "targetPath" "assets/js/oneko.js" "format" "esm" "minify" true "externals" (slice "./skin-sheets-*.js")) | fingerprint -}}
+{{- if .IsHome }}
+<script>
+(function () {
+    let loaded = false;
+    function loadCat() {
+        if (loaded) return;
+        loaded = true;
+        const script = document.createElement('script');
+        script.type = 'module';
+        script.src = {{ $cat.RelPermalink }};
+        script.integrity = {{ $cat.Data.Integrity }};
+        script.fetchPriority = 'low';
+        document.head.appendChild(script);
+    }
+    // Let the two lead tiles settle before a first visit's decorative download.
+    function afterEntrance() {
+        const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--x-dur-3'));
+        setTimeout(loadCat, duration + 40);
+    }
+    if (document.prerendering) document.addEventListener('prerenderingchange', loadCat, { once: true });
+    else window.addEventListener('load', afterEntrance, { once: true });
+    // The returning page needs the saved cat for the shared transition.
+    window.addEventListener('pagereveal', event => { if (event.viewTransition) loadCat(); }, { once: true });
+})();
+</script>
+{{- else }}
+<script type="module" src="{{ $cat.RelPermalink }}" integrity="{{ $cat.Data.Integrity }}" fetchpriority="low"></script>
+{{- end }}

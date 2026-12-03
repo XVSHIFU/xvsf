@@ -1,0 +1,68 @@
+@keyframes x-rise { from { opacity: .001; transform: translateY(10px); } }
+
+html body :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+#theme-toggle:focus-visible {
+  outline: 2px solid var(--x-focus); outline-offset: 3px; border-radius: 6px;
+}
+.x-tile--featured, .series-reading { --x-focus: var(--x-on-accent); }
+.x-arrow { display: inline-block; }
+.copy-btn[aria-label="已复制"] svg { display: none; }
+.copy-btn[aria-label="已复制"]::after { content: "✓"; font: 600 16px/1 var(--x-font-body); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-entrance="on"] .x-tile { animation: x-rise var(--x-dur-3) var(--x-ease) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+  :where(.post-content, .backlinks, .footer, .x-profile nav, .x-topic-links, .series-adjacent, .journal-post-row h2) a,
+  a.x-more {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat;
+    transition: background-size var(--x-dur-2) var(--x-ease);
+  }
+  :where(.post-content, .backlinks, .footer, .x-profile nav, .x-topic-links, .series-adjacent, .journal-post-row h2) a:is(:hover,:focus-visible),
+  a.x-more:is(:hover,:focus-visible) { background-size: 100% 1px; }
+
+  :where(button, .x-start, .not-found-btn) { transition: scale var(--x-dur-1) var(--x-ease); }
+  :is(button, .x-start, .not-found-btn):active { scale: .98; }
+  .x-arrow { transition: transform var(--x-dur-2) var(--x-ease); }
+  a:is(:hover, :focus-visible) .x-arrow { transform: translateX(2px); }
+}
+
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .x-tile { transform: perspective(900px) translateY(var(--lift, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .x-tile:hover { --lift: -2px; transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .x-tile::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--glow, color-mix(in srgb, var(--x-accent) 10%, transparent)), transparent 70%);
+    opacity: 0; transition: opacity var(--x-dur-1) var(--x-ease);
+  }
+  .x-tile--featured { --glow: rgba(255,255,255,.14); }
+  .x-tile:hover::before { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within, html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+  .x-tile, .x-tile:hover, .x-arrow, .x-portrait img,
+  .main :is(.post-entry, .not-found-btn, .about-link-grid a, .related-post-card):hover { transform: none; }
+}
+
+@view-transition { navigation: auto; }
+
+html:is(.is-theme-transition, .is-inspect-transition) { --x-page-vt: none; }
+.header { view-transition-name: var(--x-page-vt, site-header); }
+.taxonomy-preview-panel:not([hidden]) .x-term-title { view-transition-name: var(--x-page-vt, var(--x-term-vt)); }
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-group(*) {
+  animation-duration: var(--x-dur-3);
+  animation-timing-function: var(--x-ease);
+}
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-old(root),
+html:not(.is-theme-transition, .is-inspect-transition)::view-transition-new(root) { animation-duration: 250ms; }
+html:active-view-transition:not(.is-theme-transition, .is-inspect-transition) .header { transform: none; }
+html::view-transition-group(site-header) { animation: none; z-index: 2; }
+html::view-transition-old(site-header) { animation: none; opacity: 0; }
+html::view-transition-new(site-header) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  :root { --x-page-vt: none; }
+}

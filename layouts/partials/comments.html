@@ -1,6 +1,6 @@
 ﻿<div class="giscus"></div>
 <script>
-(function() {
+function loadComments() {
     function getGiscusTheme() {
         var t = document.documentElement.getAttribute('data-theme');
         return t === 'dark' ? 'dark_protanopia' : 'light_protanopia';
@@ -22,5 +22,7 @@
     s.crossOrigin = 'anonymous';
     s.async = true;
     document.querySelector('.giscus').appendChild(s);
-})();
+}
+if (document.prerendering) document.addEventListener('prerenderingchange', loadComments, { once: true });
+else loadComments();
 </script>
