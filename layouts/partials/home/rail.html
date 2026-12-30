@@ -1,0 +1,39 @@
+<div class="rail">
+  {{ if ne site.Params.terminal.enabled false }}
+  <section class="roof-panel console" data-oneko-perch data-oneko-say="终端里也有一只猫，它比我话多。">
+    <button type="button" data-open-terminal aria-label="打开终端" aria-describedby="console-count" title="打开终端">
+      {{ partial "home/console-window.html" . }}
+      <span class="prompt"><i>{{ partial "home/icon.html" "terminal" }}</i>xvsf@blog: ~<i>{{ partial "home/icon.html" "full" }}</i></span>
+      <span class="cmd"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M0 2h4l6 6-6 6H0l6-6z"/></svg>ls posts/</span>
+      <span class="count" id="console-count">{{ . }} 篇手记 · {{ len site.Taxonomies.categories }} 个分类</span>
+      <span class="cmd"><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M0 2h4l6 6-6 6H0l6-6z"/></svg><em></em><span data-terminal-feedback></span></span>
+    </button>
+  </section>
+  {{ end }}
+  <section class="roof-panel subjects" data-oneko-perch aria-labelledby="subjects-title">
+    <div class="roof-heading"><h2 id="subjects-title">分类</h2><code class="origin">taxonomies</code>
+      <a href="{{ "categories/" | relURL }}" title="全部分类" aria-label="全部分类">{{ partial "home/icon.html" "arrow" }}</a>
+    </div>
+    {{ with first 8 site.Taxonomies.categories.ByCount }}
+    {{ $step := div 120.0 (math.Max 1 (sub (index . 0).Count 1)) }}
+    {{ $heights := slice 7 5 8 6 7 4 5 7 6 8 5 4 }}
+    <ul>
+      {{ range . }}<li>
+        <a href="{{ .Page.RelPermalink }}" aria-label="{{ .Page.LinkTitle }}，{{ .Count }} 篇文章"><span>{{ .Page.LinkTitle }}</span><b>{{ .Count }}</b>
+          {{ $count := .Count }}
+          <svg class="star-trail" viewBox="0 0 132 12" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+            {{- range $j, $post := seq $count -}}
+            {{- $x := add 6 (mul $step $j) -}}
+            {{- if eq $post $count -}}
+              <path transform="translate({{ printf "%.2f" $x }} 6)" d="M0-6Q1-1 5 0 1 1 0 6-1 1-5 0-1-1 0-6Z"/>
+            {{- else -}}
+              <circle cx="{{ printf "%.2f" $x }}" cy="{{ index $heights (mod $j (len $heights)) }}" r="{{ cond (eq (mod $j 5) 1) 1.65 1.2 }}"/>
+            {{- end -}}
+            {{- end -}}
+          </svg>
+        </a>
+      </li>{{ end }}
+    </ul>
+    {{ end }}
+  </section>
+</div>

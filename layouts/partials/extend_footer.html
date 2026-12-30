@@ -1,7 +1,8 @@
 {{- partialCached "oneko-script.html" . .IsHome -}}
 {{- if .IsHome }}
-{{- $spotlight := resources.Get "js/tile-spotlight.js" | minify | fingerprint }}
-<script defer src="{{ $spotlight.RelPermalink }}" integrity="{{ $spotlight.Data.Integrity }}"></script>
+{{- /* Restore the reading pane and keyboard focus before the first interactive frame. */}}
+{{- $reading := resources.Get "js/home/reading.js" | minify }}
+<script>{{ $reading.Content | safeJS }}</script>
 {{- end }}
 <!-- ========================================== -->
 <!-- 1. 代码块折叠与复制功能 -->

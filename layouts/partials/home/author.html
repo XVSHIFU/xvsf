@@ -1,0 +1,36 @@
+  <section class="roof-panel author" data-inspect-panels data-oneko-perch aria-label="关于 xvsf">
+    <div class="author-body inspect-human">
+      <a class="portrait" href="{{ "about/" | relURL }}" data-oneko-say="这是她抱回家的那只猫。也就是我。" aria-label="关于 xvsf">
+        <img src="{{ site.Params.authorProfile.avatar | relURL }}" alt="{{ site.Params.authorProfile.avatarAlt }}" width="96" height="96">
+      </a>
+      <div class="author-title" aria-hidden="true">{{ site.Params.homeInfoParams.Title }}</div>
+      <p class="bio">{{ site.Params.homeInfoParams.Content | plainify }}</p>
+      <p class="focus-text">安全研究、代码审计与网络实验记录。</p>
+      <nav class="author-tools" aria-label="作者链接">
+        <a href="https://github.com/XVSHIFU" rel="me noopener" target="_blank" aria-label="GitHub" title="GitHub">{{ partial "home/icon.html" "github" }}</a>
+        <a href="{{ "index.xml" | relURL }}" aria-label="RSS 订阅" title="RSS 订阅">{{ partial "home/icon.html" "rss" }}</a>
+        <button hidden type="button" class="cat-toggle" aria-label="隐藏小猫" aria-pressed="true">{{ partial "home/icon.html" "cat" }}</button>
+      </nav>
+      <div class="cat-corner">
+        <span class="landing" aria-hidden="true"></span>
+        <span class="cat-line" aria-live="off"></span>
+      </div>
+    </div>
+    {{/* CSS hides the inactive panel before the deferred inspect controller
+         takes over. On a return in inspect mode the chapter already needs focus. */}}
+    <div class="x-machine inspect-machine">
+      <pre class="home-machine-cat" aria-hidden="true"> /\_/\\
+( o.o )
+ &gt; ^ &lt;</pre>
+      <details class="file-info" open>
+        <summary>/etc/personality.conf<svg class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <dl class="home-machine-fields">
+          <div><dt>name</dt><dd>cat</dd></div>
+          <div><dt>voice</dt><dd>quiet, curious</dd></div>
+          <div><dt>focus</dt><dd>security · code audit</dd></div>
+          <div><dt>mount</dt><dd>{{ . }} public notes</dd></div>
+        </dl>
+      </details>
+      <p class="home-machine-status">read-only · local</p>
+    </div>
+  </section>

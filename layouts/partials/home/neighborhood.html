@@ -1,0 +1,62 @@
+{{- $series := partialCached "reading/series.html" . -}}
+<section class="roof-panel neighborhood" aria-label="项目与友链" data-oneko-perch>
+  {{ $activity := hugo.Data.github_activity_live | default hugo.Data.github_activity }}
+  <div class="project">
+    <div class="project-heading">
+      <h2><a href="{{ "projects/" | relURL }}">项目 {{ partial "home/icon.html" "arrow" }}</a></h2>
+      {{ with $activity.calendar.days }}
+      {{ $days := last 140 . }}
+      {{ $from := (index $days 0).date }}{{ $until := (index (last 1 $days) 0).date }}
+      <a class="activity-link" href="{{ "projects/" | relURL }}#activity"
+         title="GitHub 贡献日历，{{ $from }} 至 {{ $until }}" aria-label="查看 GitHub 活动，贡献图从 {{ $from }} 到 {{ $until }}">
+        <span class="activity" aria-hidden="true">
+          {{ range $days }}<span data-level="{{ .level }}" title="{{ .date }} · {{ .count }} 次贡献"></span>{{ end }}
+        </span>
+        <time datetime="{{ $until }}">截至 {{ $until }}</time>
+      </a>
+      {{ end }}
+    </div>
+    <code class="origin">data/home.yaml · data/{{ if hugo.Data.github_activity_live }}github_activity_live{{ else }}github_activity{{ end }}.json</code>
+    <ul class="repo-list">
+      {{ range hugo.Data.home.projects }}
+      <li>
+        <a href="{{ .repo }}" target="_blank" rel="noopener noreferrer">
+          <span class="repo-meta"><strong>{{ .name }}</strong><span class="language">{{ .language }}</span></span>{{ partial "home/icon.html" "go" }}
+          <span class="project-description{{ if .series }} cited{{ end }}">
+            {{- if .series -}}
+              《{{ $series.title }}》配套仓库
+            {{- else -}}
+              {{- .description -}}
+            {{- end -}}
+          </span>
+        </a>
+      </li>
+      {{ else }}
+        <li><a href="{{ "projects/" | relURL }}#repositories">查看置顶项目 {{ partial "home/icon.html" "arrow" }}</a></li>
+      {{ end }}
+    </ul>
+  </div>
+
+  <div class="neighbors">
+    {{ $friends := where (where (partialCached "friends/data.html" .) "status" "active") "enabled" true }}
+    <div class="friends-heading">
+      <h2><a href="{{ "links/" | relURL }}">友链 {{ partial "home/icon.html" "arrow" }}</a></h2>
+      <a class="all-friends" href="{{ "links/" | relURL }}">全部 {{ len $friends }} 位朋友 {{ partial "home/icon.html" "go" }}</a>
+    </div>
+    <code class="origin">data/friends/</code>
+    <ul class="faces">
+      {{ range first 6 (where $friends "avatar" "!=" nil) }}
+      {{ $avatar := strings.TrimPrefix "/" .avatar }}
+      <li><a href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+        <img src="{{ $avatar | relURL }}" alt="" width="38" height="38" loading="lazy" decoding="async"
+        {{ with resources.Get $avatar }}{{ if in (slice "jpeg" "png" "webp") .MediaType.SubType }}
+          srcset="{{ (.Fill "40x40 Center webp q82").RelPermalink }} 1x, {{ (.Fill "80x80 Center webp q82").RelPermalink }} 2x"
+        {{ end }}{{ end }}>
+        <span class="friend-name">{{ .name }}</span>
+        <span class="friend-description">{{ .description | default (urls.Parse .url).Host }}</span>
+      </a></li>
+      {{ end }}
+    </ul>
+    <p class="friend-note" aria-hidden="true"></p>
+  </div>
+</section>

@@ -1,0 +1,70 @@
+{{- $featuredConfig := hugo.Data.home.featured -}}
+{{- $featured := site.GetPage $featuredConfig.page -}}
+{{- $isSeries := eq $featuredConfig.kind "series" -}}
+{{- $series := partialCached "reading/series.html" . -}}
+<section class="roof-panel serial" data-inspect-panels data-oneko-perch aria-label="{{ $featuredConfig.eyebrow }}">
+  {{- with $featured }}
+  {{- $featuredPath := "posts/index.md" -}}
+  {{- with .File }}{{- $featuredPath = replace .Path "\\" "/" -}}{{- end -}}
+  {{- $featuredHash := substr (crypto.SHA256 .RawContent) 0 10 -}}
+  {{- $featuredHeadings := len (partial "terminal/headings.html" .Fragments.Headings) -}}
+  {{- $title := .Title -}}
+  {{- $summary := .Description | default (.Summary | plainify | htmlUnescape | truncate 150) -}}
+  {{- $chapters := slice -}}
+  {{- if $isSeries -}}
+    {{- $title = $series.title | default $title -}}
+    {{- $summary = $series.description | default $summary -}}
+    {{- $chapters = $series.chapters -}}
+  {{- end }}
+  <div class="series-human inspect-human">
+    <div class="serial-sky">
+      <div class="shooting-star"></div>
+      <h2><a href="{{ .RelPermalink }}">{{ $title }}</a></h2>
+      <p class="synopsis">{{ $summary }}</p>
+      <p class="series-info">{{ partial "home/icon.html" "book" }}{{ $featuredConfig.topic }}{{ if $isSeries }} · {{ len $chapters }} 章<span class="resume-note" hidden></span>{{ end }}</p>
+    </div>
+    {{ if $chapters }}
+    <div id="chapters" class="chapters">
+      <ol aria-label="{{ $series.title }}，共 {{ len $chapters }} 章">
+        {{ range $j, $ch := $chapters }}
+        <li>
+          <a href="{{ $ch.page.RelPermalink }}" data-title="{{ $ch.page.Title }}" data-number="{{ printf "%02d" $ch.number }}" data-stage="{{ $ch.stage }}" data-date="{{ $ch.page.Date.Format "2006.01.02" }}" aria-label="{{ $ch.stage }}，第 {{ $ch.number }} 章，{{ $ch.page.Title }}"{{ if eq $j 0 }} class="current"{{ end }}>
+            <b>{{ printf "%02d" $ch.number }}<svg class="bookmark" viewBox="0 0 12 16" aria-hidden="true"><path d="M1 1h10v14l-5-3-5 3z"/></svg></b>
+            <span>{{ $ch.label }}</span>
+          </a>
+        </li>
+        {{ end }}
+      </ol>
+      {{ with index $chapters 0 }}
+      <div class="chapter-line">
+        <span>{{ .stage }}</span><strong>{{ .page.Title }}</strong>
+        <time datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "2006.01.02" }}</time>
+      </div>
+      {{ end }}
+    </div>
+    {{ else if $isSeries }}<p>暂无已发布章节。</p>{{ end }}
+  </div>
+  <div class="x-machine inspect-machine">
+    <h2>{{ if $isSeries }}cat series.json | jq '.chapters'{{ else }}cat article.json{{ end }}</h2>
+    <details class="file-info" open>
+      <summary>title="{{ $title }}"<svg class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <p class="home-machine-command"><span>$</span> inspect /{{ $featuredPath }}</p>
+      <dl class="home-machine-fields">
+        <div><dt>kind</dt><dd>{{ if $isSeries }}series{{ else }}article{{ end }}</dd></div>
+        {{ if $isSeries }}<div><dt>chapters</dt><dd>{{ len $chapters }}</dd></div>{{ end }}
+        <div><dt>headings</dt><dd>{{ $featuredHeadings }}</dd></div>
+        <div><dt>words</dt><dd>{{ .WordCount }}</dd></div>
+        <div><dt>updated_at</dt><dd>{{ .Lastmod.Format "2006-01-02" }}</dd></div>
+        <div><dt>sha256</dt><dd>{{ $featuredHash }}</dd></div>
+      </dl>
+    </details>
+    {{ if $chapters }}
+    <ol class="home-machine-chapters" aria-label="{{ $series.title }}，共 {{ len $chapters }} 章">
+      {{ range $chapters }}
+      <li><a href="{{ .page.RelPermalink }}" aria-label="第 {{ .number }} 章，{{ .page.Title }}"><span>{{ printf "%02d" .number }}</span><code><time datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "01-02" }} · </time>{{ .label }}</code></a></li>
+      {{ end }}
+    </ol>
+    {{ end }}
+  </div>
+  {{ else }}<p>暂无推荐阅读。</p>{{ end }}
+</section>

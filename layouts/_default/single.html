@@ -101,7 +101,7 @@
 </article>
 {{- if and .Content (.Param "ShowToc") }}{{ partial "toc.html" . }}{{ end }}
 </div>
-{{ if eq .Section "posts" }}
+{{ if and (eq .Section "posts") (ne site.Params.terminal.enabled false) }}
 {{ $links := resources.Get "js/reading-links.js" | minify | fingerprint }}
 <script defer src="{{ $links.RelPermalink }}" data-reading-manifest="{{ (partialCached "terminal/build.html" . site.Language.Lang).manifest }}"></script>
 {{ end }}

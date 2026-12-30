@@ -15,5 +15,7 @@
     {{ if lt (add $index 1) $total }}{{ with index $series.chapters (add $index 1) }}<a rel="next" href="{{ .page.RelPermalink }}">下一章 · {{ .label }} <span class="x-arrow" aria-hidden="true">→</span></a>{{ end }}{{ else }}<span>你已读到最后一章</span>{{ end }}
   </div>
 </nav>
+{{- $bookmark := resources.Get "js/home/chapter.js" | minify -}}
+<script>{{ $bookmark.Content | safeJS }}</script>
 {{- end -}}
 {{- end -}}

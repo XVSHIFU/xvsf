@@ -1,19 +1,6 @@
 {{- if .IsHome }}
-<script>
-(function () {
-    function enterHome() {
-        try {
-            if (!sessionStorage.getItem('x-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.documentElement.dataset.entrance = 'on';
-                sessionStorage.setItem('x-entered', '1');
-            }
-        } catch (_) {}
-    }
-    if (document.prerendering) document.addEventListener('prerenderingchange', enterHome, { once: true });
-    else enterHome();
-    addEventListener('pagehide', () => delete document.documentElement.dataset.entrance);
-})();
-</script>
+{{- $rooftop := resources.Get "js/home/rooftop.js" | minify | fingerprint }}
+<script defer src="{{ $rooftop.RelPermalink }}" integrity="{{ $rooftop.Data.Integrity }}"></script>
 {{- end }}
 <!-- Google Fonts: 正文、手写标题和等宽数字 -->
 <!-- 字体继续保留，但不阻塞页面解析。 -->
