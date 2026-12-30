@@ -1,0 +1,82 @@
+{{- $recent := first 5 .ByDate.Reverse -}}
+{{- $spotlights := slice -}}
+{{- range $config := hugo.Data.home.spotlights -}}
+  {{- $pages := slice -}}
+  {{- range $config.files -}}
+    {{- with site.GetPage (printf "posts/%s" .) -}}
+      {{- $pages = $pages | append . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $pages -}}
+    {{- $spotlights = $spotlights | append (dict "config" $config "pages" $pages) -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* Only group the category when every recent entry shares it. */}}
+{{ $categories := slice }}
+{{ range $recent }}{{ with .GetTerms "categories" }}{{ $categories = $categories | append (index . 0).RelPermalink }}{{ end }}{{ end }}
+{{ $sameCategory := and (eq (len $categories) (len $recent)) (eq (len (uniq $categories)) 1) }}
+<section class="roof-panel library" data-oneko-perch aria-labelledby="library-title">
+  <div class="roof-heading">
+    <h2 id="library-title">文章与专题</h2>
+    <code class="origin">content/posts/</code>
+    <div class="lib-actions">
+      <a href="{{ "random/" | relURL }}" title="随机读一篇" aria-label="随机读一篇" data-oneko-say="闭上眼睛，随便挑一篇。">{{ partial "home/icon.html" "dice" }}</a>
+      <a href="{{ "posts/" | relURL }}" title="全部文章" aria-label="全部文章">{{ partial "home/icon.html" "arrow" }}</a>
+    </div>
+  </div>
+  <nav class="switcher" aria-label="选择专题">
+    <a id="tab-latest" href="#latest"><i>{{ partial "home/icon.html" "clock" }}</i>最近更新</a>
+    {{ range $i, $s := $spotlights }}
+    {{ $topic := $s.config }}
+    <a id="tab-topic-{{ $i }}" href="#{{ $topic.slug | default (printf "topic-%d" $i) }}"><i>{{ partial "home/icon.html" ($topic.icon | default "folder") }}</i>{{ $topic.label | default $topic.term }}<sup>{{ len $s.pages }}</sup></a>
+    {{ end }}
+  </nav>
+  <div id="latest" class="article-panel" aria-labelledby="tab-latest">
+  <ol class="articles">
+    {{ range $recent }}
+    <li>
+      <a href="{{ .RelPermalink }}">
+        <span class="article-text">
+          <strong>{{ .Title }}</strong><code>{{ replace .File.Path "\\" "/" }}</code>
+          <span class="abstract">{{ if not $sameCategory }}{{ with first 1 (.GetTerms "categories") }}<span>{{ (index . 0).LinkTitle }} · </span>{{ end }}{{ end }}{{ .Description }}</span>
+        </span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <i>{{ partial "home/icon.html" "go" }}</i>
+      </a>
+    </li>
+    {{ end }}
+  </ol>
+  {{ if $sameCategory }}{{ with index ((index $recent 0).GetTerms "categories") 0 }}
+    <a class="recent-category" href="{{ .RelPermalink }}">
+      {{ partial "home/icon.html" "folder" }}{{ .LinkTitle }}
+      <span>全部 {{ len .RegularPages }} 篇</span>{{ partial "home/icon.html" "arrow" }}
+    </a>
+  {{ end }}{{ end }}
+  </div>
+  {{ range $i,$s := $spotlights }}
+  {{ $topic := $s.config }}
+  <div class="article-panel topic{{ if le (len $s.pages) 3 }} short-series{{ end }}" id="{{ $topic.slug | default (printf "topic-%d" $i) }}" aria-labelledby="tab-topic-{{ $i }}">
+    <h3>{{ $s.config.title }}</h3><p>{{ $s.config.description }}</p>
+    <ol class="articles">{{ range $p := $s.pages }}
+      <li><a href="{{ .RelPermalink }}">
+        {{ if eq $topic.slug "network" }}
+          {{ $step := index (split $p.File.ContentBaseName "-") 0 }}
+          <span class="network-step">{{ $step }}</span>
+          <strong>{{ strings.TrimPrefix (printf "%s " $step) $p.Title }}</strong>
+        {{ else }}
+          <strong>{{ $p.Title }}</strong>
+        {{ end }}
+        <code>{{ replace $p.File.Path "\\" "/" }}</code>
+        <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006.01.02" }}</time>
+        <i>{{ partial "home/icon.html" "go" }}</i>
+        {{ if le (len $s.pages) 3 }}
+          {{ with findRE "(?s)<p>.*?</p>" $p.Content 1 }}
+            <span class="excerpt">{{ index . 0 | plainify | htmlUnescape }}</span>
+          {{ end }}
+        {{ end }}
+      </a></li>{{ end }}
+    </ol>
+  </div>
+  {{ end }}
+</section>

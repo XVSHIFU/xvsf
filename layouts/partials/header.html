@@ -17,9 +17,18 @@
     </ul>
     <div class="nav-actions nav-terminal-action">
       <button id="inspect-toggle" class="inspect-toggle" type="button" aria-pressed="false" aria-keyshortcuts="`" aria-label="检查内容底层" title="检查内容底层（按住 ` 临时查看）">
-        <kbd class="inspect-toggle__key" aria-hidden="true">`</kbd>
+        {{ if .IsHome }}{{ partial "home/icon.html" "inspect" }}{{ else }}<kbd class="inspect-toggle__key" aria-hidden="true">`</kbd>{{ end }}
       </button>
       {{ partial "terminal/entry.html" . }}
     </div>
   </nav>
+  {{ if and .IsHome (ne site.Params.terminal.enabled false) }}
+  <div class="terminal-notice" hidden>
+    <span>终端加载失败</span>
+    <button type="button" data-terminal-retry>
+      <svg class="glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>重试
+    </button>
+    <button type="button" data-terminal-dismiss aria-label="关闭终端提示" title="关闭">{{ partial "home/icon.html" "close" }}</button>
+  </div>
+  {{ end }}
 </header>
